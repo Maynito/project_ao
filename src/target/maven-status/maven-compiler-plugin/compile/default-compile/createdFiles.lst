@@ -3,5 +3,6 @@ mvcExample\MainApp.class
 mvcExample\controller\Controller$1.class
 mvcExample\Main.class
 mvcExample\model\Model.class
+mvcExample\model\Ressource.class
 mvcExample\view\View.class
 mvcExample\controller\Controller$2.class

@@ -8,10 +8,19 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import mvcExample.model.Model;
+import java.util.Random;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.VBox;
+
 
 public class View {
 
@@ -22,34 +31,76 @@ public class View {
     private TextArea ticketListArea;
 
     public View(Stage stage) {
-        stage.setTitle("Liste des choses à faire");
 
-        // Label for instructions or status
-        label = new Label("Ajouter un ticket:");
+        stage.setTitle("Notre jeu de pirates");
 
-        // Input field for ticket text
-        ticketInputField = new TextField();
-        ticketInputField.setPromptText("Entrer le ticket...");
+        int rows = 20;
+        int cols = 20;
 
-        // Button to add a ticket
-        addTicketButton = new Button("Ajouter ticket");
+        int width = 64;  // Largeur d'une case
+        int height = 32; // Hauteur d'une case
 
-        // Button to process (or handle) a ticket
-        processTicketButton = new Button("Traiter ticket");
+        String[] imagesPath = {"/water.png", "/sand.png"};
 
-        // Text area to display the list of tickets
-        ticketListArea = new TextArea();
-        ticketListArea.setEditable(false);
-        ticketListArea.setWrapText(true);
-        ticketListArea.setPrefHeight(200);  // Adjust the height as needed
-        ticketListArea.setPromptText("Les tickets apparaissent ici...");
+        Image[] images = new Image[imagesPath.length];
 
-        // Vertical box layout
-        VBox layout = new VBox(10, label, ticketInputField, addTicketButton, processTicketButton, ticketListArea);
-        layout.setPadding(new Insets(10, 20, 10, 20));  // Top, Right, Bottom, Left
+        // Chargement des images
+        for (int i = 0; i < imagesPath.length; i++) {
+            if (getClass().getResource(imagesPath[i]) == null) {
+                System.out.println("Image introuvable : " + imagesPath[i]);
+                continue;
+            }
+            images[i] = new Image(getClass().getResource(imagesPath[i]).toExternalForm());
+        }
 
-        Scene scene = new Scene(layout, 600, 400);
+        Pane pane = new Pane();
+        Random rand = new Random();
 
+        double gridWidth = (cols + rows) * (width / 2);
+        double gridHeight = (cols + rows) * (height / 2);
+
+        double offsetX = (1920 - gridWidth) / 2;
+        double offsetY = (1080 - gridHeight) / 2;
+
+        // Génération de la grille isométrique
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+
+                double x = (j - i) * (width / 2) + offsetX;
+                double y = (j + i) * (height / 2) + offsetY;
+
+                // Affichage de l'image
+                ImageView imageView = new ImageView(images[rand.nextInt(images.length)]);
+                imageView.setPreserveRatio(false); // Assurez-vous que l'image remplit toute la case
+                imageView.setFitWidth(width);
+                imageView.setFitHeight(height);
+
+                imageView.setLayoutX(x + (cols * width / 2));
+                imageView.setLayoutY(y);
+
+                pane.getChildren().add(imageView);
+            }
+        }
+
+        VBox menu = new VBox();
+        menu.setLayoutX(0);
+        menu.setLayoutY(0);
+        menu.setPrefWidth(100);
+        menu.setPrefHeight(1080);
+        menu.setSpacing(10);
+        menu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
+
+        Label menuLabel = new Label("Menu");
+        menuLabel.setFont(new Font(20));
+
+        Button getGoldButton = new Button("Get Gold");
+        Button getRhumButton = new Button("Get Rhum");
+
+        menu.getChildren().addAll(menuLabel, getGoldButton, getRhumButton);
+
+        pane.getChildren().add(menu);
+
+        Scene scene = new Scene(pane, 1920, 1080);
         stage.setScene(scene);
         stage.show();
     }
