@@ -1,4 +1,4 @@
-package mvcExample.model;
+package mvcExample.ressources;
 
 public class Ressource {
 

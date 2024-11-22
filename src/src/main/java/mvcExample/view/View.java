@@ -20,6 +20,7 @@ import javafx.scene.text.Font;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.VBox;
+import mvcExample.ressources.Ressource;
 
 
 public class View {
@@ -31,6 +32,8 @@ public class View {
     private TextArea ticketListArea;
 
     public View(Stage stage) {
+
+        Ressource rhum = new Ressource("Rhum", 0);
 
         stage.setTitle("Notre jeu de pirates");
 
@@ -82,6 +85,8 @@ public class View {
             }
         }
 
+        // menu à gauche de la page
+
         VBox menu = new VBox();
         menu.setLayoutX(0);
         menu.setLayoutY(0);
@@ -99,6 +104,34 @@ public class View {
         menu.getChildren().addAll(menuLabel, getGoldButton, getRhumButton);
 
         pane.getChildren().add(menu);
+
+        getRhumButton.setOnAction(e -> {
+            rhum.setQuantity(rhum.getQuantity() + 1);
+            showPopup("Vous avez récupéré 1 rhum !");
+        });
+
+        // menu en haut de la page avec les informations sur les ressources
+
+        VBox topMenu = new VBox();
+        topMenu.setLayoutX(100);
+        topMenu.setLayoutY(0);
+        topMenu.setPrefWidth(1820);
+        topMenu.setPrefHeight(100);
+        topMenu.setSpacing(10);
+
+        // afficher le png de la ressource rhum
+        ImageView rhumImageView = new ImageView(new Image(getClass().getResource("/rhum.png").toExternalForm()));
+        rhumImageView.setFitWidth(50);
+        rhumImageView.setFitHeight(50);
+
+        Label rhumLabel = new Label("Rhum : " + rhum.getQuantity());
+        rhumLabel.setFont(new Font(20));
+
+        topMenu.getChildren().addAll(rhumImageView, rhumLabel);
+
+        pane.getChildren().add(topMenu);
+
+
 
         Scene scene = new Scene(pane, 1920, 1080);
         stage.setScene(scene);
