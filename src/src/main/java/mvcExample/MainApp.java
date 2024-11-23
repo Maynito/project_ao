@@ -10,19 +10,19 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
-
+import mvcExample.controller.Automata;
 
 
 public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) {
-
+        Automata automata = new Automata();
         Model model = new Model();
-        View view = new View(stage);
-        Controller controller = new Controller(view, model);
+        View view = new View(stage, automata);
+        Controller controller = new Controller(view, model, automata, stage);
 
-        view.showMainMenu(stage);
+        controller.initializeViewActions();
 
     }
 

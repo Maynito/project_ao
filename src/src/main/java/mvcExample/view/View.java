@@ -21,6 +21,8 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.VBox;
 import mvcExample.ressources.Ressource;
+import mvcExample.controller.Automata;
+import mvcExample.controller.State;
 
 
 public class View {
@@ -31,9 +33,11 @@ public class View {
     private Button rulesButton;
 
     private Stage stage;
+    private Automata automata;
 
-    public View(Stage stage) {
+    public View(Stage stage, Automata automata) {
         this.stage = stage;
+        this.automata = automata;
     }
 
 
@@ -85,16 +89,19 @@ public class View {
 
         playButton.setOnAction(e -> {
             // Transition to the game state
+            automata.setCurrentState(Automata.State.GAME);
             showGame(stage);
         });
 
         rulesButton.setOnAction(e -> {
             // Show the rules
+            automata.setCurrentState(Automata.State.PAUSE_MENU);
             showRules(stage);
         });
 
         quitButton.setOnAction(e -> {
             // Quit the game
+            automata.setCurrentState(Automata.State.QUIT);
             System.exit(0);
         });
 
@@ -106,7 +113,7 @@ public class View {
 
     }
 
-    private void showRules(Stage stage) {
+    public void showRules(Stage stage) {
         VBox layout = new VBox(10);
         layout.setPadding(new Insets(20));
         layout.setSpacing(10);
@@ -119,6 +126,7 @@ public class View {
 
         Button backButton = new Button("Retour");
         backButton.setOnAction(e -> {
+            automata.setCurrentState(Automata.State.MAIN_MENU);
             showMainMenu(stage);
         });
 
@@ -129,7 +137,7 @@ public class View {
         stage.show();
     }
 
-    private void showGame(Stage stage) {
+    public void showGame(Stage stage) {
         Ressource rhum = new Ressource("Rhum", 0);
 
         stage.setTitle("Notre jeu de pirates");
@@ -215,10 +223,12 @@ public class View {
         });
 
         QuitButton.setOnAction(e -> {
+            automata.setCurrentState(Automata.State.QUIT);
             System.exit(0);
         });
 
         RestartButton.setOnAction(e -> {
+            automata.setCurrentState(Automata.State.MAIN_MENU);
             showMainMenu(stage);
         });
 

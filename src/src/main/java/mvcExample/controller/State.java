@@ -5,4 +5,6 @@ public enum State {
     GAME,
     PAUSE_MENU,
     OPTIONS_MENU,
+    QUIT,
+    RULES
 }

@@ -1,9 +1,11 @@
-mvcExample\controller\Controller.class
 mvcExample\controller\State.class
-mvcExample\MainApp.class
 mvcExample\Main.class
-mvcExample\Manager.class
 mvcExample\model\Model.class
+mvcExample\ressources\Ressource.class
+mvcExample\controller\Controller.class
+mvcExample\MainApp.class
+mvcExample\controller\Controller$1.class
+mvcExample\Manager.class
 mvcExample\controller\Automata.class
 mvcExample\view\View.class
-mvcExample\ressources\Ressource.class
+mvcExample\controller\Automata$State.class

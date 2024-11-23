@@ -2,6 +2,14 @@ package mvcExample.controller;
 
 public class Automata {
 
+    public enum State {
+        MAIN_MENU,
+        GAME,
+        PAUSE_MENU,
+        OPTIONS_MENU,
+        QUIT,
+        RULES
+    }
     private State currentState;
 
     public Automata() {
@@ -11,8 +19,8 @@ public class Automata {
     public State getCurrentState() {
         return currentState;
     }
-    public void transitionTo(State newState) {
-        System.out.println("Transition from " + currentState + " to " + newState);
-        currentState = newState;
+    public void setCurrentState(State nextState) {
+        System.out.println("Changement d'état : " + currentState + " -> " + nextState);
+        currentState = nextState;
     }
 }
