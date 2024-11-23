@@ -46,8 +46,8 @@ public class GameView {
 
         stage.setTitle("Notre jeu de pirates");
 
-        int rows = 4;
-        int cols = 4;
+        int rows = 12;
+        int cols = 12;
 
         int width = 64;  // Largeur d'une case
         int height = 32; // Hauteur d'une case
@@ -56,6 +56,7 @@ public class GameView {
 
         Image[] images = new Image[imagesPath.length];
 
+        Image[][] board = new Image[rows][cols];
 
         // Chargement des images
         for (int i = 0; i < imagesPath.length; i++) {
@@ -86,7 +87,9 @@ public class GameView {
 
 
                 // Affichage de l'image
-                ImageView imageView = new ImageView(images[rand.nextInt(images.length) % 2]);
+                int index = rand.nextInt(images.length);
+                ImageView imageView = new ImageView(images[index % 2]);
+                board[i][j] = images[index % 2];
                 imageView.setPreserveRatio(false); // Assurez-vous que l'image remplit toute la case
                 imageView.setFitWidth(width);
                 imageView.setFitHeight(height);
@@ -179,8 +182,7 @@ public class GameView {
                 int i = (int) Math.round((mouseY / (height / 2) - mouseX / (width / 2)) / 2);
 
                 System.out.println("i : " + i + " j : " + j);
-
-                if (i >= 0 && i < rows && j >= 0 && j < cols) {
+                if (i >= 0 && i < rows && j >= 0 && j < cols && board[i][j] != images[0]) {
                     double x = (j - i) * (width / 2) + offsetX;
                     double y = (j + i) * (height / 2) + offsetY;
 
@@ -190,7 +192,7 @@ public class GameView {
                     houseImageView.setFitWidth(width);
 
                     houseImageView.setLayoutX(x + (cols * width / 2));
-                    houseImageView.setLayoutY(y - height - 1);
+                    houseImageView.setLayoutY(y - height - 10);
 
                     pane.getChildren().add(houseImageView);
 
