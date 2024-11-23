@@ -17,21 +17,11 @@ public class Controller {
     }
 
     private void initializeViewActions() {
-        view.setOnAddTicketAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                throw new UnsupportedOperationException("Add ticket action not yet implemented.");
-            }
-        });
+        view.setPlayButtonAction();
 
-        view.setOnProcessTicketAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                view.showPopup("Process ticket action not yet implemented.");
+        view.setQuitButtonAction();
 
-                throw new UnsupportedOperationException("Process ticket action not yet implemented.");
-            }
-        });
+        view.setRulesButtonAction();
     }
 
 }

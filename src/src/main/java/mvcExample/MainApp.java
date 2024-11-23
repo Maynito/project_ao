@@ -18,8 +18,11 @@ public class MainApp extends Application {
     @Override
     public void start(Stage stage) {
 
-        new View(stage);
+        Model model = new Model();
+        View view = new View(stage);
+        Controller controller = new Controller(view, model);
 
+        view.showMainMenu(stage);
 
     }
 

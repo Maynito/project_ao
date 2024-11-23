@@ -26,19 +26,93 @@ import mvcExample.ressources.Ressource;
 public class View {
 
     private Label label;
-    private Button addTicketButton;
-    private Button processTicketButton;
-    private TextField ticketInputField;
-    private TextArea ticketListArea;
+    private Button playButton;
+    private Button quitButton;
+    private Button rulesButton;
+
+    private Stage stage;
 
     public View(Stage stage) {
+        this.stage = stage;
+    }
 
+
+    // Afficher un message dans une fenêtre popup
+    public void showPopup(String message) {
+        Stage popupStage = new Stage();
+        popupStage.initModality(Modality.APPLICATION_MODAL); // Modality to block interaction with main window
+        popupStage.setTitle("Message");
+
+        // Create the Label with the message
+        Label messageLabel = new Label(message);
+
+        // Create the "OK" Button to close the popup
+        Button okButton = new Button("OK");
+        okButton.setOnAction(e -> popupStage.close()); // Close the popup when clicked
+
+        // VBox layout for the popup
+        VBox popupLayout = new VBox(10, messageLabel, okButton);
+        popupLayout.setPadding(new Insets(20));
+
+        Scene popupScene = new Scene(popupLayout, 300, 150);
+        popupStage.setScene(popupScene);
+        popupStage.showAndWait(); // Show the popup and wait for it to be closed
+    }
+
+    public void setPlayButtonAction() {
+        showMainMenu(stage);
+    }
+
+    public void setQuitButtonAction() {
+        System.out.println("Quit action not yet implemented.");
+    }
+
+    public void setRulesButtonAction() {
+        System.out.println("Rules action not yet implemented.");
+    }
+
+    public void showMainMenu(Stage stage) {
+        VBox layout = new VBox(10);
+        layout.setPadding(new Insets(20));
+        layout.setSpacing(10);
+
+        Label title = new Label("Main Menu");
+        title.setFont(new Font(20));
+
+        Button playButton = new Button("Play");
+        Button rulesButton = new Button("Rules");
+        Button quitButton = new Button("Quit");
+
+        playButton.setOnAction(e -> {
+            // Transition to the game state
+            showGame(stage);
+        });
+
+        rulesButton.setOnAction(e -> {
+            // Show the rules
+            throw new UnsupportedOperationException("Rules action not yet implemented2222.");
+        });
+
+        quitButton.setOnAction(e -> {
+            // Quit the game
+            throw new UnsupportedOperationException("Quit action not yet implemented2222.");
+        });
+
+        layout.getChildren().addAll(title,playButton, rulesButton, quitButton);
+
+        Scene scene = new Scene(layout, 300, 300);
+        stage.setScene(scene);
+        stage.show();
+
+    }
+
+    private void showGame(Stage stage) {
         Ressource rhum = new Ressource("Rhum", 0);
 
         stage.setTitle("Notre jeu de pirates");
 
-        int rows = 20;
-        int cols = 20;
+        int rows = 4;
+        int cols = 4;
 
         int width = 64;  // Largeur d'une case
         int height = 32; // Hauteur d'une case
@@ -46,6 +120,7 @@ public class View {
         String[] imagesPath = {"/water.png", "/sand.png"};
 
         Image[] images = new Image[imagesPath.length];
+
 
         // Chargement des images
         for (int i = 0; i < imagesPath.length; i++) {
@@ -55,6 +130,8 @@ public class View {
             }
             images[i] = new Image(getClass().getResource(imagesPath[i]).toExternalForm());
         }
+
+
 
         Pane pane = new Pane();
         Random rand = new Random();
@@ -72,11 +149,14 @@ public class View {
                 double x = (j - i) * (width / 2) + offsetX;
                 double y = (j + i) * (height / 2) + offsetY;
 
+
                 // Affichage de l'image
                 ImageView imageView = new ImageView(images[rand.nextInt(images.length)]);
                 imageView.setPreserveRatio(false); // Assurez-vous que l'image remplit toute la case
                 imageView.setFitWidth(width);
                 imageView.setFitHeight(height);
+
+                // faire en sorte que les tuiles soient bien alignées
 
                 imageView.setLayoutX(x + (cols * width / 2));
                 imageView.setLayoutY(y);
@@ -98,10 +178,11 @@ public class View {
         Label menuLabel = new Label("Menu");
         menuLabel.setFont(new Font(20));
 
-        Button getGoldButton = new Button("Get Gold");
+        Button QuitButton = new Button("Quit");
         Button getRhumButton = new Button("Get Rhum");
+        Button RestartButton = new Button("Restart");
 
-        menu.getChildren().addAll(menuLabel, getGoldButton, getRhumButton);
+        menu.getChildren().addAll(menuLabel, QuitButton , getRhumButton, RestartButton);
 
         pane.getChildren().add(menu);
 
@@ -109,6 +190,17 @@ public class View {
             rhum.setQuantity(rhum.getQuantity() + 1);
             showPopup("Vous avez récupéré 1 rhum !");
         });
+
+        QuitButton.setOnAction(e -> {
+            System.exit(0);
+        });
+
+        RestartButton.setOnAction(e -> {
+            showMainMenu(stage);
+        });
+
+
+
 
         // menu en haut de la page avec les informations sur les ressources
 
@@ -136,47 +228,5 @@ public class View {
         Scene scene = new Scene(pane, 1920, 1080);
         stage.setScene(scene);
         stage.show();
-    }
-
-    // Set action for the "Ajouter ticket" button
-    public void setOnAddTicketAction(EventHandler<ActionEvent> event) {
-        addTicketButton.setOnAction(event);
-    }
-
-    // Set action for the "Traiter ticket" button
-    public void setOnProcessTicketAction(EventHandler<ActionEvent> event) {
-        processTicketButton.setOnAction(event);
-    }
-
-    // Retrieve the input from the ticket text field
-    public String getTicketInputText() {
-        return ticketInputField.getText();
-    }
-
-    // Clear the input text field after adding a ticket
-    public void clearTicketInput() {
-        ticketInputField.clear();
-    }
-
-    // Afficher un message dans une fenêtre popup
-    public void showPopup(String message) {
-        Stage popupStage = new Stage();
-        popupStage.initModality(Modality.APPLICATION_MODAL); // Modality to block interaction with main window
-        popupStage.setTitle("Message");
-
-        // Create the Label with the message
-        Label messageLabel = new Label(message);
-
-        // Create the "OK" Button to close the popup
-        Button okButton = new Button("OK");
-        okButton.setOnAction(e -> popupStage.close()); // Close the popup when clicked
-
-        // VBox layout for the popup
-        VBox popupLayout = new VBox(10, messageLabel, okButton);
-        popupLayout.setPadding(new Insets(20));
-
-        Scene popupScene = new Scene(popupLayout, 300, 150);
-        popupStage.setScene(popupScene);
-        popupStage.showAndWait(); // Show the popup and wait for it to be closed
     }
 }
