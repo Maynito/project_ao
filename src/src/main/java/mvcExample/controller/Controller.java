@@ -7,6 +7,8 @@ import mvcExample.view.View;
 import mvcExample.controller.Automata;
 import javafx.stage.Stage;
 import mvcExample.controller.State;
+import mvcExample.view.RulesView;
+import mvcExample.view.GameView;
 
 public class Controller {
 
@@ -29,10 +31,12 @@ public class Controller {
                 view.showMainMenu(stage);
                 break;
             case GAME:
-                view.showGame(stage);
+                GameView gameView = new GameView(stage, automata);
+                gameView.showGame(stage);
                 break;
             case RULES:
-                view.showRules(stage);
+                RulesView rulesView = new RulesView(stage, automata);
+                rulesView.showRules(stage);
                 break;
             case QUIT:
                 // L'état QUIT ferme l'application, rien à faire ici
