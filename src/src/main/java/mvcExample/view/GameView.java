@@ -73,6 +73,7 @@ public class GameView {
         double gridWidth = (cols + rows) * (width / 2);
         double gridHeight = (cols + rows) * (height / 2);
 
+        // Centrage de la grille
         double offsetX = (1920 - gridWidth) / 2;
         double offsetY = (1080 - gridHeight) / 2;
 
@@ -146,8 +147,9 @@ public class GameView {
             bottomMenu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
 
             ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
-            houseImageView.setFitWidth(50);
-            houseImageView.setFitHeight(50);
+            houseImageView.setFitWidth(width);
+            houseImageView.setPreserveRatio(true);
+
             houseButton.setGraphic(houseImageView);
 
             bottomMenu.getChildren().addAll(houseButton);
@@ -168,18 +170,36 @@ public class GameView {
 
         pane.setOnMouseClicked(e -> {
             if (houseButtonClicked) {
-                double x = e.getX();
-                double y = e.getY();
+                double mouseX = e.getX() - offsetX - (cols * width / 2);
+                double mouseY = e.getY() - offsetY;
 
-                // Affichage de la maison
-                ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
-                houseImageView.setFitWidth(50);
-                houseImageView.setFitHeight(50);
-                houseImageView.setLayoutX(x);
-                houseImageView.setLayoutY(y);
-                pane.getChildren().add(houseImageView);
+                System.out.println("mouseX : " + mouseX + " mouseY : " + mouseY);
 
-                houseButtonClicked = false;
+                int j = (int) Math.round((mouseX / (width / 2) + mouseY / (height / 2)) / 2) - 1;
+                int i = (int) Math.round((mouseY / (height / 2) - mouseX / (width / 2)) / 2);
+
+                System.out.println("i : " + i + " j : " + j);
+
+                if (i >= 0 && i < rows && j >= 0 && j < cols) {
+                    double x = (j - i) * (width / 2) + offsetX;
+                    double y = (j + i) * (height / 2) + offsetY;
+
+                    // Affichage de la maison
+                    ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
+                    houseImageView.setPreserveRatio(true);
+                    houseImageView.setFitWidth(width);
+
+                    houseImageView.setLayoutX(x + (cols * width / 2));
+                    houseImageView.setLayoutY(y - height - 1);
+
+                    pane.getChildren().add(houseImageView);
+
+                    houseButtonClicked = false;
+
+                } else {
+                    System.out.println("Zone invalide");
+                }
+
             }
         });
 
