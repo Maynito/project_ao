@@ -76,12 +76,12 @@ public class View {
         layout.setPadding(new Insets(20));
         layout.setSpacing(10);
 
-        Label title = new Label("Main Menu");
+        Label title = new Label("Accueil");
         title.setFont(new Font(20));
 
-        Button playButton = new Button("Play");
-        Button rulesButton = new Button("Rules");
-        Button quitButton = new Button("Quit");
+        Button playButton = new Button("Jouer");
+        Button rulesButton = new Button("Règles");
+        Button quitButton = new Button("Quitter");
 
         playButton.setOnAction(e -> {
             // Transition to the game state
@@ -90,12 +90,12 @@ public class View {
 
         rulesButton.setOnAction(e -> {
             // Show the rules
-            throw new UnsupportedOperationException("Rules action not yet implemented2222.");
+            showRules(stage);
         });
 
         quitButton.setOnAction(e -> {
             // Quit the game
-            throw new UnsupportedOperationException("Quit action not yet implemented2222.");
+            System.exit(0);
         });
 
         layout.getChildren().addAll(title,playButton, rulesButton, quitButton);
@@ -104,6 +104,29 @@ public class View {
         stage.setScene(scene);
         stage.show();
 
+    }
+
+    private void showRules(Stage stage) {
+        VBox layout = new VBox(10);
+        layout.setPadding(new Insets(20));
+        layout.setSpacing(10);
+
+        Label title = new Label("Règles");
+        title.setFont(new Font(20));
+
+        TextArea rules = new TextArea();
+        rules.setText("Voici les règles du jeu:\n\n1. Règle 1\n2. Règle 2\n3. Règle 3");
+
+        Button backButton = new Button("Retour");
+        backButton.setOnAction(e -> {
+            showMainMenu(stage);
+        });
+
+        layout.getChildren().addAll(title, rules, backButton);
+
+        Scene scene = new Scene(layout, 300, 300);
+        stage.setScene(scene);
+        stage.show();
     }
 
     private void showGame(Stage stage) {
