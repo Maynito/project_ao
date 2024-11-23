@@ -33,6 +33,7 @@ public class GameView {
 
     private Stage stage;
     private Automata automata;
+    private boolean houseButtonClicked = false;
 
 
     public GameView(Stage stage, Automata automata) {
@@ -51,7 +52,7 @@ public class GameView {
         int width = 64;  // Largeur d'une case
         int height = 32; // Hauteur d'une case
 
-        String[] imagesPath = {"/water.png", "/sand.png"};
+        String[] imagesPath = {"/water.png", "/sand.png", "/house.png"};
 
         Image[] images = new Image[imagesPath.length];
 
@@ -84,7 +85,7 @@ public class GameView {
 
 
                 // Affichage de l'image
-                ImageView imageView = new ImageView(images[rand.nextInt(images.length)]);
+                ImageView imageView = new ImageView(images[rand.nextInt(images.length) % 2]);
                 imageView.setPreserveRatio(false); // Assurez-vous que l'image remplit toute la case
                 imageView.setFitWidth(width);
                 imageView.setFitHeight(height);
@@ -92,9 +93,21 @@ public class GameView {
                 // faire en sorte que les tuiles soient bien alignées
 
                 imageView.setLayoutX(x + (cols * width / 2));
-                imageView.setLayoutY(y);
+                imageView.setLayoutY(y - i);
 
                 pane.getChildren().add(imageView);
+
+                if (i == 0 && j == 0) {
+                    // Affichage d'une maison
+                    ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
+                    houseImageView.setPreserveRatio(true);
+                    houseImageView.setFitWidth(width);
+
+                    houseImageView.setLayoutX(x + (cols * width / 2));
+                    houseImageView.setLayoutY(y - height - 1);
+
+                    pane.getChildren().add(houseImageView);
+                }
             }
         }
 
@@ -114,10 +127,63 @@ public class GameView {
         Button QuitButton = new Button("Quit");
         Button getRhumButton = new Button("Get Rhum");
         Button RestartButton = new Button("Restart");
+        Button ConstructHouseButton = new Button("Construct House");
 
-        menu.getChildren().addAll(menuLabel, QuitButton, getRhumButton, RestartButton);
+        menu.getChildren().addAll(menuLabel, QuitButton, getRhumButton, RestartButton, ConstructHouseButton);
 
         pane.getChildren().add(menu);
+
+        Button houseButton = new Button();
+        VBox bottomMenu = new VBox();
+
+        ConstructHouseButton.setOnAction(e -> {
+            // faire un menu en bas de la page
+            bottomMenu.setLayoutX(100);
+            bottomMenu.setLayoutY(900);
+            bottomMenu.setPrefWidth(1820);
+            bottomMenu.setPrefHeight(100);
+            bottomMenu.setSpacing(10);
+            bottomMenu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
+
+            ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
+            houseImageView.setFitWidth(50);
+            houseImageView.setFitHeight(50);
+            houseButton.setGraphic(houseImageView);
+
+            bottomMenu.getChildren().addAll(houseButton);
+
+            pane.getChildren().add(bottomMenu);
+
+
+        });
+
+        houseButton.setOnAction(e -> {
+
+            houseButtonClicked = true;
+            System.out.println("Selection d'une zone pour construire une maison");
+            bottomMenu.getChildren().remove(houseButton);
+            pane.getChildren().remove(bottomMenu);
+
+        });
+
+        pane.setOnMouseClicked(e -> {
+            if (houseButtonClicked) {
+                double x = e.getX();
+                double y = e.getY();
+
+                // Affichage de la maison
+                ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
+                houseImageView.setFitWidth(50);
+                houseImageView.setFitHeight(50);
+                houseImageView.setLayoutX(x);
+                houseImageView.setLayoutY(y);
+                pane.getChildren().add(houseImageView);
+
+                houseButtonClicked = false;
+            }
+        });
+
+
 
         getRhumButton.setOnAction(e -> {
             rhum.setQuantity(rhum.getQuantity() + 1);
