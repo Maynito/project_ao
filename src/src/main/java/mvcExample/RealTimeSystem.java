@@ -29,7 +29,7 @@ public class RealTimeSystem {
         autoRunThread = new Thread(() -> {
             while (running) {
                 try {
-                    Thread.sleep(5000); // Attendre 5 secondes (ajustez selon vos besoins)
+                    Thread.sleep(1000); // Attendre 1 seconde (ajustez selon vos besoins)
                     // Envoyer la commande qui fait évoluer le jeu
                     manager.processCommand("run");
                 } catch (InterruptedException e) {

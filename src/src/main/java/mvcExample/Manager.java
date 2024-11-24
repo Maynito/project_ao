@@ -17,7 +17,7 @@ public class Manager {
         if (input.equals("run")) {
             System.out.println("Commande 'run' reçue");
         } else {
-            System.out.println("Commande inconnue : " + input);
+            System.out.println("Commande inconnue");
         }
     }
 }

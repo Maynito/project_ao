@@ -220,7 +220,8 @@ public class GameView {
 
         getRhumButton.setOnAction(e -> {
             rhum.setQuantity(rhum.getQuantity() + 1);
-            System.out.println("Vous avez récupéré 1 rhum !");
+            rhumLabel.setText("Rhum : " + rhum.getQuantity());
+            System.out.println("rhum");
         });
 
         QuitButton.setOnAction(e -> {

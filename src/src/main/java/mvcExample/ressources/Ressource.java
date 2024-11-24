@@ -22,5 +22,4 @@ public class Ressource {
         this.quantity = quantity;
     }
 
-
 }
