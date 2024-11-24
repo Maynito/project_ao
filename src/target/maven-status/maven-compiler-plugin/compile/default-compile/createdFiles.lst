@@ -4,6 +4,7 @@ mvcExample\Main.class
 mvcExample\model\Model.class
 mvcExample\view\RulesView.class
 mvcExample\ressources\Ressource.class
+mvcExample\RealTimeSystem.class
 mvcExample\controller\Controller.class
 mvcExample\MainApp.class
 mvcExample\controller\Controller$1.class

@@ -25,6 +25,7 @@ import mvcExample.controller.Automata;
 import mvcExample.controller.State;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import mvcExample.RealTimeSystem;
 
 public class GameView {
 
@@ -44,6 +45,7 @@ public class GameView {
     }
 
     public void showGame(Stage stage) {
+
         Ressource rhum = new Ressource("Rhum", 0);
 
         stage.setTitle("Notre jeu de pirates");
@@ -54,7 +56,7 @@ public class GameView {
         int width = 60;  // Largeur d'une case
         int height = 60; // Hauteur d'une case
 
-        String[] imagesPath = {"/ground.png", "/herbe.png"};
+        String[] imagesPath = {"/ground.png", "/herbe.png", "/water.png"};
 
         Image[] images = new Image[imagesPath.length];
 

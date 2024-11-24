@@ -11,9 +11,13 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import mvcExample.controller.Automata;
+import mvcExample.Manager;
+import mvcExample.RealTimeSystem;
 
 
 public class MainApp extends Application {
+
+    private RealTimeSystem realTimeSystem;
 
     @Override
     public void start(Stage stage) {
@@ -24,6 +28,20 @@ public class MainApp extends Application {
 
         controller.initializeViewActions();
 
+        Manager manager = new Manager();
+        realTimeSystem = new RealTimeSystem(manager);
+        realTimeSystem.start();
+
+    }
+
+    public void stop() {
+        if (realTimeSystem != null) {
+            realTimeSystem.stop();
+        }
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 
 }
