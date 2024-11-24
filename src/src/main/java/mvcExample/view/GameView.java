@@ -23,6 +23,8 @@ import javafx.scene.layout.VBox;
 import mvcExample.ressources.Ressource;
 import mvcExample.controller.Automata;
 import mvcExample.controller.State;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 
 public class GameView {
 
@@ -49,10 +51,10 @@ public class GameView {
         int rows = 12;
         int cols = 12;
 
-        int width = 64;  // Largeur d'une case
-        int height = 32; // Hauteur d'une case
+        int width = 60;  // Largeur d'une case
+        int height = 60; // Hauteur d'une case
 
-        String[] imagesPath = {"/water.png", "/sand.png", "/house.png"};
+        String[] imagesPath = {"/ground.png", "/herbe.png"};
 
         Image[] images = new Image[imagesPath.length];
 
@@ -67,53 +69,38 @@ public class GameView {
             images[i] = new Image(getClass().getResource(imagesPath[i]).toExternalForm());
         }
 
-
-        Pane pane = new Pane();
+        Canvas canvas = new Canvas(1920, 1080);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
         Random rand = new Random();
 
-        double gridWidth = (cols + rows) * (width / 2);
-        double gridHeight = (cols + rows) * (height / 2);
+        // valeur pour centrer la grille
 
-        // Centrage de la grille
-        double offsetX = (1920 - gridWidth) / 2;
-        double offsetY = (1080 - gridHeight) / 2;
+        double totalGridWidth = cols * width;
+        double totalGridHeight = rows * height;
+        double marginX = (canvas.getWidth() - totalGridWidth) / 2;
+        double marginY = (canvas.getHeight() - totalGridHeight) / 2;
 
-        // Génération de la grille isométrique
+        // Génération de la grille 2D
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
 
-                double x = (j - i) * (width / 2) + offsetX;
-                double y = (j + i) * (height / 2) + offsetY;
-
+                double x = j * width + marginX;
+                double y = i * height + marginY;
 
                 // Affichage de l'image
                 int index = rand.nextInt(images.length);
-                ImageView imageView = new ImageView(images[index % 2]);
-                board[i][j] = images[index % 2];
-                imageView.setPreserveRatio(false); // Assurez-vous que l'image remplit toute la case
-                imageView.setFitWidth(width);
-                imageView.setFitHeight(height);
 
-                // faire en sorte que les tuiles soient bien alignées
+                gc.drawImage(images[index], x, y, width, height);
 
-                imageView.setLayoutX(x + (cols * width / 2));
-                imageView.setLayoutY(y - i);
-
-                pane.getChildren().add(imageView);
 
                 if (i == 0 && j == 0) {
                     // Affichage d'une maison
-                    ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
-                    houseImageView.setPreserveRatio(true);
-                    houseImageView.setFitWidth(width);
-
-                    houseImageView.setLayoutX(x + (cols * width / 2));
-                    houseImageView.setLayoutY(y - height - 1);
-
-                    pane.getChildren().add(houseImageView);
+                    gc.drawImage(new Image(getClass().getResource("/house.png").toExternalForm()), x, y, width, height);
                 }
             }
         }
+
+        Pane pane = new Pane();
 
         // menu à gauche de la page
 
@@ -135,10 +122,33 @@ public class GameView {
 
         menu.getChildren().addAll(menuLabel, QuitButton, getRhumButton, RestartButton, ConstructHouseButton);
 
-        pane.getChildren().add(menu);
-
         Button houseButton = new Button();
         VBox bottomMenu = new VBox();
+
+        // menu en haut de la page avec les informations sur les ressources
+
+        VBox topMenu = new VBox();
+        topMenu.setLayoutX(100);
+        topMenu.setLayoutY(0);
+        topMenu.setPrefWidth(1820);
+        topMenu.setPrefHeight(100);
+        topMenu.setSpacing(10);
+
+        // afficher le png de la ressource rhum
+        ImageView rhumImageView = new ImageView(new Image(getClass().getResource("/rhum.png").toExternalForm()));
+        rhumImageView.setFitWidth(50);
+        rhumImageView.setFitHeight(50);
+
+        Label rhumLabel = new Label("Rhum : " + rhum.getQuantity());
+        rhumLabel.setFont(new Font(20));
+
+        topMenu.getChildren().addAll(rhumImageView, rhumLabel);
+
+        pane.getChildren().addAll(topMenu, canvas, menu);
+
+        Scene scene = new Scene(pane, 1920, 1080);
+        stage.setScene(scene);
+        stage.show();
 
         ConstructHouseButton.setOnAction(e -> {
             // faire un menu en bas de la page
@@ -173,26 +183,25 @@ public class GameView {
 
         pane.setOnMouseClicked(e -> {
             if (houseButtonClicked) {
-                double mouseX = e.getX() - offsetX - (cols * width / 2);
-                double mouseY = e.getY() - offsetY;
+                double mouseX = e.getX();
+                double mouseY = e.getY();
 
                 System.out.println("mouseX : " + mouseX + " mouseY : " + mouseY);
 
-                int j = (int) Math.round((mouseX / (width / 2) + mouseY / (height / 2)) / 2) - 1;
-                int i = (int) Math.round((mouseY / (height / 2) - mouseX / (width / 2)) / 2);
+                int j = (int) (mouseX / width);
+                int i = (int) (mouseY / height);
 
                 System.out.println("i : " + i + " j : " + j);
                 if (i >= 0 && i < rows && j >= 0 && j < cols && board[i][j] != images[0]) {
-                    double x = (j - i) * (width / 2) + offsetX;
-                    double y = (j + i) * (height / 2) + offsetY;
-
+                    double x = j * width + marginX;
+                    double y = i * height + marginY;
                     // Affichage de la maison
                     ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
                     houseImageView.setPreserveRatio(true);
                     houseImageView.setFitWidth(width);
 
-                    houseImageView.setLayoutX(x + (cols * width / 2));
-                    houseImageView.setLayoutY(y - height - 10);
+                    houseImageView.setLayoutX(x);
+                    houseImageView.setLayoutY(y);
 
                     pane.getChildren().add(houseImageView);
 
@@ -222,33 +231,6 @@ public class GameView {
             View view = new View(stage, automata);
             view.showMainMenu(stage);
         });
-
-
-        // menu en haut de la page avec les informations sur les ressources
-
-        VBox topMenu = new VBox();
-        topMenu.setLayoutX(100);
-        topMenu.setLayoutY(0);
-        topMenu.setPrefWidth(1820);
-        topMenu.setPrefHeight(100);
-        topMenu.setSpacing(10);
-
-        // afficher le png de la ressource rhum
-        ImageView rhumImageView = new ImageView(new Image(getClass().getResource("/rhum.png").toExternalForm()));
-        rhumImageView.setFitWidth(50);
-        rhumImageView.setFitHeight(50);
-
-        Label rhumLabel = new Label("Rhum : " + rhum.getQuantity());
-        rhumLabel.setFont(new Font(20));
-
-        topMenu.getChildren().addAll(rhumImageView, rhumLabel);
-
-        pane.getChildren().add(topMenu);
-
-
-        Scene scene = new Scene(pane, 1920, 1080);
-        stage.setScene(scene);
-        stage.show();
 
     }
 }
