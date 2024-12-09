@@ -1,7 +1,7 @@
 package game.view;
 
 import game.controller.Automata;
-import game.ressources.Ressource;
+import game.model.ressources.Ressource;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -9,263 +9,168 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class GameView {
 
-    private Label label;
-    private Button playButton;
-    private Button quitButton;
-    private Button rulesButton;
+    private static final int WINDOW_WIDTH = 1920;
+    private static final int WINDOW_HEIGHT = 1080;
 
     private Stage stage;
     private Automata automata;
-    private boolean houseButtonClicked = false;
+    Ressource rhum;
+    boolean houseButtonClicked = false;
+    final int rows = 12;
+    final int cols = 12;
+    final int width = 60;
+    final int height = 60;
+    private final double totalGridWidth = cols * width;
+    private final double totalGridHeight = rows * height;
+    final double marginX = (WINDOW_WIDTH - totalGridWidth) / 2;
+    final double marginY = (WINDOW_HEIGHT - totalGridHeight) / 2;
+    Image[][] board;
 
-    int rows = 12;
-    int cols = 12;
-
-    int width = 60;
-    int height = 60;
-
+    Ressource[] ressources = new Ressource[1];
 
     public GameView(Stage stage, Automata automata) {
         this.stage = stage;
         this.automata = automata;
+        this.rhum = new Ressource("Rhum", 10);
+    }
+
+    public GameView getInstance() {
+        return this;
     }
 
     public void showGame(Stage stage) {
-
-        Ressource rhum = new Ressource("Rhum", 0);
-
         stage.setTitle("Notre jeu de pirates");
 
+        Pane pane = new Pane();
+        Canvas canvas = createCanvas();
+        board = generateBoard(canvas.getGraphicsContext2D());
 
+        VBox menu = createMenu(pane);
+        VBox topMenu = createTopMenu();
 
+        pane.getChildren().addAll(topMenu, menu, canvas);
+
+        Scene scene = new Scene(pane, WINDOW_WIDTH, WINDOW_HEIGHT);
+        stage.setScene(scene);
+        stage.show();
+
+        setupCanvasInteractions(canvas, pane);
+    }
+
+    private Canvas createCanvas() {
+        Canvas canvas = new Canvas(totalGridWidth, totalGridHeight);
+        canvas.setLayoutX(marginX);
+        canvas.setLayoutY(marginY);
+        return canvas;
+    }
+
+    private Image[][] generateBoard(GraphicsContext gc) {
         String[] imagesPath = {"/ground.png", "/herbe.png", "/water.png"};
-
         Image[] images = new Image[imagesPath.length];
-
         Image[][] board = new Image[rows][cols];
+        Random rand = new Random();
 
-        // Chargement des images
         for (int i = 0; i < imagesPath.length; i++) {
-            if (getClass().getResource(imagesPath[i]) == null) {
-                System.out.println("Image introuvable : " + imagesPath[i]);
-                continue;
-            }
             images[i] = new Image(getClass().getResource(imagesPath[i]).toExternalForm());
         }
 
-        Random rand = new Random();
-
-        // valeur pour centrer la grille
-
-        double totalGridWidth = cols * width;
-        double totalGridHeight = rows * height;
-
-        // canvas pour afficher la grille
-        Canvas canvas = new Canvas(totalGridWidth, totalGridHeight);
-
-        double marginX = (1920 - totalGridWidth) / 2;
-        double marginY = (1080 - totalGridHeight) / 2;
-
-        canvas.setLayoutX(marginX);
-        canvas.setLayoutY(marginY);
-
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-
-        // Génération de la grille 2D
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-
-                double x = j * width ;
-                double y = i * height ;
-
-                // Affichage de l'image
+                double x = j * width;
+                double y = i * height;
                 int index = rand.nextInt(images.length);
-
                 gc.drawImage(images[index], x, y, width, height);
-
-
-                if (i == 0 && j == 0) {
-                    // Affichage d'une maison
-                    gc.drawImage(new Image(getClass().getResource("/house.png").toExternalForm()), x, y, width, height);
-                }
+                board[i][j] = images[index];
             }
         }
+        return board;
+    }
 
-
-        Pane pane = new Pane();
-
-        // menu à gauche de la page
-
-        VBox menu = new VBox();
+    private VBox createMenu(Pane pane) {
+        VBox menu = new VBox(10);
         menu.setLayoutX(0);
         menu.setLayoutY(0);
         menu.setPrefWidth(100);
-        menu.setPrefHeight(1080);
-        menu.setSpacing(10);
+        menu.setPrefHeight(WINDOW_HEIGHT);
         menu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
 
         Label menuLabel = new Label("Menu");
         menuLabel.setFont(new Font(20));
 
-        Button QuitButton = new Button("Quit");
+        Button quitButton = new Button("Quit");
         Button getRhumButton = new Button("Get Rhum");
-        Button RestartButton = new Button("Restart");
-        Button ConstructHouseButton = new Button("Construct House");
+        Button restartButton = new Button("Restart");
+        Button constructHouseButton = new Button("Construct House");
 
-        menu.getChildren().addAll(menuLabel, QuitButton, getRhumButton, RestartButton, ConstructHouseButton);
+        menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton);
 
-        Button houseButton = new Button();
-        VBox bottomMenu = new VBox();
+        constructHouseButton.setOnAction(e -> showBottomMenu(pane));
+        getRhumButton.setOnAction(e -> updateRhumQuantity(1, (Label) ((VBox) pane.getChildren().get(0)).getChildren().get(1)));
+        quitButton.setOnAction(e -> System.exit(0));
+        restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
 
-        // menu en haut de la page avec les informations sur les ressources
+        return menu;
+    }
 
-        VBox topMenu = new VBox();
+    private VBox createTopMenu() {
+        VBox topMenu = new VBox(10);
         topMenu.setLayoutX(100);
         topMenu.setLayoutY(0);
-        topMenu.setPrefWidth(1820);
+        topMenu.setPrefWidth(WINDOW_WIDTH - 100);
         topMenu.setPrefHeight(100);
-        topMenu.setSpacing(10);
 
-        // afficher le png de la ressource rhum
         ImageView rhumImageView = new ImageView(new Image(getClass().getResource("/rhum.png").toExternalForm()));
         rhumImageView.setFitWidth(50);
         rhumImageView.setFitHeight(50);
 
-        Label rhumLabel = new Label("Rhum : " + rhum.getQuantity());
+        Label rhumLabel = new Label("Rhum : " + this.rhum.getQuantity());
         rhumLabel.setFont(new Font(20));
 
         topMenu.getChildren().addAll(rhumImageView, rhumLabel);
+        return topMenu;
+    }
 
-        pane.getChildren().addAll(topMenu, menu, canvas);
+    private void showBottomMenu(Pane pane) {
+        VBox bottomMenu = new VBox(10);
+        bottomMenu.setLayoutX(100);
+        bottomMenu.setLayoutY(WINDOW_HEIGHT - 180);
+        bottomMenu.setPrefWidth(WINDOW_WIDTH - 100);
+        bottomMenu.setPrefHeight(100);
+        bottomMenu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
 
-        Scene scene = new Scene(pane, 1920, 1080);
-        stage.setScene(scene);
-        stage.show();
+        ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
+        houseImageView.setFitWidth(width);
+        houseImageView.setPreserveRatio(true);
 
-        ConstructHouseButton.setOnAction(e -> {
-            // faire un menu en bas de la page
-            bottomMenu.setLayoutX(100);
-            bottomMenu.setLayoutY(900);
-            bottomMenu.setPrefWidth(1820);
-            bottomMenu.setPrefHeight(100);
-            bottomMenu.setSpacing(10);
-            bottomMenu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
+        Button houseButton = new Button();
+        houseButton.setGraphic(houseImageView);
+        bottomMenu.getChildren().add(houseButton);
 
-            ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
-            houseImageView.setFitWidth(width);
-            houseImageView.setPreserveRatio(true);
-
-            houseButton.setGraphic(houseImageView);
-
-            bottomMenu.getChildren().addAll(houseButton);
-
-            pane.getChildren().add(bottomMenu);
-
-
-        });
+        pane.getChildren().add(bottomMenu);
 
         houseButton.setOnAction(e -> {
-
             houseButtonClicked = true;
-            System.out.println("Selection d'une zone pour construire une maison");
-            bottomMenu.getChildren().remove(houseButton);
             pane.getChildren().remove(bottomMenu);
-
         });
-
-
-
-        AtomicReference<Double> CmouseX = new AtomicReference<>((double) 0);
-        AtomicReference<Double> CmouseY = new AtomicReference<>((double) 0);
-
-        ImageView previewHouseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
-        previewHouseImageView.setPreserveRatio(true);
-        previewHouseImageView.setFitWidth(width);
-        pane.getChildren().add(previewHouseImageView);
-
-        canvas.setOnMouseMoved(e -> {
-            if (houseButtonClicked){
-                CmouseX.set(e.getX());
-                CmouseY.set(e.getY());
-
-                int j = (int) ((CmouseX.get()) / width);
-                int i = (int) (CmouseY.get() / height);
-
-                System.out.println("i : " + i + " j : " + j);
-                double x = j * width + marginX;
-                double y = i * height + marginY;
-                // Affichage de la maison
-
-                previewHouseImageView.setOpacity(0.50);
-                previewHouseImageView.setLayoutX(x);
-                previewHouseImageView.setLayoutY(y);
-            } else {
-                previewHouseImageView.setOpacity(0);
-            }
-        });
-
-        canvas.setOnMouseClicked(e -> {
-            if (houseButtonClicked) {
-                pane.getChildren().remove(previewHouseImageView);
-                double mouseX = e.getX();
-                double mouseY = e.getY();
-
-                System.out.println("mouseX : " + mouseX + " mouseY : " + mouseY);
-
-
-                int j = (int) (mouseX / width);
-                int i = (int) (mouseY / height);
-
-                System.out.println("i : " + i + " j : " + j);
-                if (i >= 0 && i < rows && j >= 0 && j < cols && board[i][j] != images[0]) {
-                    double x = j * width + marginX;
-                    double y = i * height + marginY;
-                    // Affichage de la maison
-                    ImageView houseImageView = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
-                    houseImageView.setPreserveRatio(true);
-                    houseImageView.setFitWidth(width);
-
-                    houseImageView.setLayoutX(x);
-                    houseImageView.setLayoutY(y);
-
-                    pane.getChildren().add(houseImageView);
-
-                    houseButtonClicked = false;
-                } else {
-                    System.out.println("Zone invalide");
-                }
-            }
-        });
-
-        getRhumButton.setOnAction(e -> {
-            rhum.setQuantity(rhum.getQuantity() + 1);
-            rhumLabel.setText("Rhum : " + rhum.getQuantity());
-            System.out.println("rhum");
-        });
-
-        QuitButton.setOnAction(e -> {
-            automata.setCurrentState(Automata.State.QUIT);
-            System.exit(0);
-        });
-
-        RestartButton.setOnAction(e -> {
-            automata.setCurrentState(Automata.State.MAIN_MENU);
-            View view = new View(stage, automata);
-            view.showMainMenu(stage);
-        });
-
     }
+
+    private void setupCanvasInteractions(Canvas canvas, Pane pane) {
+        new HouseView(pane, canvas, this);
+    }
+
+//    void updateRessources() {
+//        for (Ressource ressource : ressources) {
+//            ressource.update();
+//        }
+//    }
+
 }

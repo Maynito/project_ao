@@ -15,7 +15,7 @@ public class Manager {
 
     public void processCommand(String input) {
         if (input.equals("run")) {
-            System.out.println("Commande 'run' reçue");
+//            System.out.println("Commande 'run' reçue");
         } else {
             System.out.println("Commande inconnue");
         }
