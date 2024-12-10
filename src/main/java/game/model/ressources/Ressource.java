@@ -24,10 +24,13 @@ public class Ressource {
         this.quantity += quantity;
     }
 
-    public void getProduction(int production) {
-        this.production = production;
+    public int getProduction() {
+        return production;
     }
 
+    public void setProduction(int production) {
+        this.production = production;
+    }
     public void getConsumption(int consumption) {
         this.consumption = consumption;
     }

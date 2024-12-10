@@ -1,6 +1,7 @@
 package game;
 
 
+import game.view.GameView;
 
 public class Manager {
 
