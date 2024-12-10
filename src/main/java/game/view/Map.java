@@ -30,6 +30,10 @@ public class Map {
         map = new ImageView[rows][cols];
     }
 
+    public Map getInstance() {
+        return this;
+    }
+
     public int getRows() {
         return rows;
     }

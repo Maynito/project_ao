@@ -10,13 +10,14 @@ public class HouseView implements BuildingView {
     private Canvas canvas;
     private ImageView img;
 
-    private ImageView[][] map;
+    private Map map;
     private GameView gameView;
 
     public HouseView(Pane pane, Canvas canvas, GameView gameView) {
         this.pane = pane;
         this.canvas = canvas;
         this.gameView = gameView.getInstance();
+        this.map = map.getInstance();
         this.img = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
         setupCanvasInteractions();
     }
@@ -51,7 +52,7 @@ public class HouseView implements BuildingView {
                     img.setLayoutX(x);
                     img.setLayoutY(y);
                     pane.getChildren().add(img);
-                    map[i][j] = img;
+
                     gameView.houseButtonClicked = false;
                 }
             }
