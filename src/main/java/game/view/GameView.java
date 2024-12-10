@@ -4,6 +4,8 @@ import game.Manager;
 import game.RealTimeSystem;
 import game.controller.Automata;
 import game.model.ressources.Ressource;
+import game.view.buildingViews.BuildingView;
+import game.view.buildingViews.HouseView;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.Scene;
@@ -85,7 +87,6 @@ public class GameView {
         stage.setScene(scene);
         stage.show();
 
-        setupCanvasInteractions(canvas, pane);
 
         timeline.play();
     }
@@ -141,7 +142,7 @@ public class GameView {
         menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton, destroyBuildingButton);
 
         constructHouseButton.setOnAction(e -> showBottomMenu(pane, canvas));
-        getRhumButton.setOnAction(e -> updateRhumQuantity(1, (Label) ((VBox) pane.getChildren().get(0)).getChildren().get(1)));
+        getRhumButton.setOnAction(e -> updateRhumQuantity(1));
         quitButton.setOnAction(e -> System.exit(0));
         restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
         destroyBuildingButton.setOnAction(e -> {
