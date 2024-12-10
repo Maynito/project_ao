@@ -1,5 +1,7 @@
 package game.view;
 
+import game.view.Map;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -17,7 +19,7 @@ public class HouseView implements BuildingView {
         this.pane = pane;
         this.canvas = canvas;
         this.gameView = gameView.getInstance();
-        this.map = map.getInstance();
+        this.map = gameView.map.getInstance();
         this.img = new ImageView(new Image(getClass().getResource("/house.png").toExternalForm()));
         setupCanvasInteractions();
     }
@@ -25,19 +27,19 @@ public class HouseView implements BuildingView {
 
 
     private void setupCanvasInteractions() {
-        canvas.setOnMouseMoved(e -> {
-            if (gameView.houseButtonClicked) {
-                int j = (int) (e.getX() / gameView.width);
-                int i = (int) (e.getY() / gameView.height);
-                double x = j * gameView.width + gameView.marginX;
-                double y = i * gameView.height + gameView.marginY;
-                img.setOpacity(0.50);
-                img.setLayoutX(x);
-                img.setLayoutY(y);
-            } else {
-                img.setOpacity(0);
-            }
-        });
+//        canvas.setOnMouseMoved(e -> {
+//            if (gameView.houseButtonClicked) {
+//                int j = (int) (e.getX() / gameView.width);
+//                int i = (int) (e.getY() / gameView.height);
+//                double x = j * gameView.width + gameView.marginX;
+//                double y = i * gameView.height + gameView.marginY;
+//                img.setOpacity(0.50);
+//                img.setLayoutX(x);
+//                img.setLayoutY(y);
+//            } else {
+//                img.setOpacity(0);
+//            }
+//        });
 
         canvas.setOnMouseClicked(e -> {
             if (gameView.houseButtonClicked) {
@@ -52,14 +54,18 @@ public class HouseView implements BuildingView {
                     img.setLayoutX(x);
                     img.setLayoutY(y);
                     pane.getChildren().add(img);
+                    // copie l'instance et la place dans la map
+                    map.setBuilding(i, j, new HouseView(pane, canvas, gameView));
+
 
                     gameView.houseButtonClicked = false;
+                    
                 }
             }
         });
 
-        img.setOnMouseDragged(e -> img.setOpacity(0.5));
-        img.setOnMouseReleased(e -> img.setOpacity(1));
+//        img.setOnMouseDragged(e -> img.setOpacity(0.5));
+//        img.setOnMouseReleased(e -> img.setOpacity(1));
     }
 
     @Override

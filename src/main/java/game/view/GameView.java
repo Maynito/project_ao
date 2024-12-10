@@ -36,10 +36,12 @@ public class GameView {
     Image[][] board;
 
     Ressource[] ressources = new Ressource[1];
+    Map map;
 
     public GameView(Stage stage, Automata automata) {
         this.stage = stage;
         this.automata = automata;
+        this.map = new Map(rows, cols, width, height);
         this.rhum = new Ressource("Rhum", 10);
     }
 
@@ -164,7 +166,8 @@ public class GameView {
 
         houseButton.setOnAction(e -> {
             houseButtonClicked = true;
-            pane.getChildren().remove(bottomMenu);
+
+//            pane.getChildren().remove(bottomMenu);
         });
     }
 
