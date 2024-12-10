@@ -144,7 +144,13 @@ public class GameView {
         constructHouseButton.setOnAction(e -> showBottomMenu(pane, canvas));
         getRhumButton.setOnAction(e -> updateRhumQuantity(1));
         quitButton.setOnAction(e -> System.exit(0));
-        restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
+        restartButton.setOnAction(e -> {
+            automata.setCurrentState(Automata.State.MAIN_MENU);
+            MainMenuView mainMenuView = new MainMenuView(stage, automata, new RulesView(stage, automata), new GameView(stage, automata));
+            mainMenuView.showMainMenu(stage);
+        });
+
+
         destroyBuildingButton.setOnAction(e -> {
             BuildingButtonClicked = false;
             removeBuildingButtonClicked = true;
