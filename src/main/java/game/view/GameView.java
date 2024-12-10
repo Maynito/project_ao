@@ -121,6 +121,11 @@ public class GameView {
         return menu;
     }
 
+    private void updateRhumQuantity(int i, Label label) {
+        this.rhum.setQuantity(this.rhum.getQuantity() + i);
+        label.setText("Rhum : " + this.rhum.getQuantity());
+    }
+
     private VBox createTopMenu() {
         VBox topMenu = new VBox(10);
         topMenu.setLayoutX(100);
