@@ -50,8 +50,9 @@ public class GameView {
         this.stage = stage;
         this.automata = automata;
         this.rhum = new Ressource("Rhum", 10);
+        rhum.setProduction(2);
 
-        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateRhumQuantity(1)));
+        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateRhumQuantity(rhum.getProduction())));
         timeline.setCycleCount(Timeline.INDEFINITE);
     }
 
@@ -137,7 +138,7 @@ public class GameView {
 
     private void updateRhumQuantity(int i) {
         this.rhum.setQuantity(this.rhum.getQuantity() + i);
-        rhumLabel.setText("Rhum : " + this.rhum.getQuantity());
+        rhumLabel.setText("Rhum : " + this.rhum.getQuantity() + " (+" + this.rhum.getProduction() + ")");
     }
 
     private VBox createTopMenu() {
@@ -151,7 +152,8 @@ public class GameView {
         rhumImageView.setFitWidth(50);
         rhumImageView.setFitHeight(50);
 
-        rhumLabel = new Label("Rhum : " + this.rhum.getQuantity());
+        // afficher la quantité ajouté chaque seconde
+        rhumLabel = new Label("Rhum : " + this.rhum.getQuantity() + " (+" + this.rhum.getProduction() + ")");
         rhumLabel.setFont(new Font(20));
 
         topMenu.getChildren().addAll(rhumImageView, rhumLabel);
