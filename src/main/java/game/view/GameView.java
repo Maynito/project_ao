@@ -135,18 +135,18 @@ public class GameView {
 
         Button quitButton = new Button("Quit");
         Button getRhumButton = new Button("Get Rhum");
-        Button restartButton = new Button("Restart");
+        Button BackButton = new Button("Back");
         Button constructHouseButton = new Button("Construct House");
         Button destroyBuildingButton = new Button("Destroy Building");
 
-        menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton, destroyBuildingButton);
+        menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, BackButton, constructHouseButton, destroyBuildingButton);
 
         constructHouseButton.setOnAction(e -> showBottomMenu(pane, canvas));
         getRhumButton.setOnAction(e -> updateRhumQuantity(1));
         quitButton.setOnAction(e -> System.exit(0));
-        restartButton.setOnAction(e -> {
+        BackButton.setOnAction(e -> {
             automata.setCurrentState(Automata.State.MAIN_MENU);
-            MainMenuView mainMenuView = new MainMenuView(stage, automata, new RulesView(stage, automata), new GameView(stage, automata));
+            MainMenuView mainMenuView = new MainMenuView(stage, automata);
             mainMenuView.showMainMenu(stage);
         });
 

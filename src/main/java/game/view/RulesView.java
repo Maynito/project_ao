@@ -44,8 +44,8 @@ public class RulesView {
         Button backButton = new Button("Retour");
         backButton.setOnAction(e -> {
             automata.setCurrentState(Automata.State.MAIN_MENU);
-            View view = new View(stage, automata);
-            view.showMainMenu(stage);
+            MainMenuView mainMenuView = new MainMenuView(stage, automata);
+            mainMenuView.showMainMenu(stage);
         });
 
         layout.getChildren().addAll(title, rules, backButton);

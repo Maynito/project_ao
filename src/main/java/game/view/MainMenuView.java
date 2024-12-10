@@ -15,20 +15,15 @@ public class MainMenuView {
     private Automata automata;
     private Stage stage;
 
-    private RulesView rulesView;
 
-    private GameView gameView;
-
-
-    public MainMenuView(Stage stage, Automata automata, RulesView rulesView, GameView gameView) {
+    public MainMenuView(Stage stage, Automata automata) {
         this.stage = stage;
         this.automata = automata;
-        this.rulesView = rulesView;
-        this.gameView = gameView;
     }
 
     public void showMainMenu(Stage stage) {
 
+        System.out.println("Showing main menu");
         VBox layout = new VBox(10);
         layout.setPadding(new Insets(20));
         layout.setSpacing(10);
@@ -43,12 +38,14 @@ public class MainMenuView {
         playButton.setOnAction(e -> {
             // Transition to the game state
             automata.setCurrentState(Automata.State.GAME);
+            GameView gameView = new GameView(stage, automata);
             gameView.showGame(stage);
         });
 
         rulesButton.setOnAction(e -> {
             // Show the rules
             automata.setCurrentState(Automata.State.PAUSE_MENU);
+            RulesView rulesView = new RulesView(stage, automata);
             rulesView.showRules(stage);
         });
 
