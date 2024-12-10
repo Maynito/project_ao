@@ -22,5 +22,6 @@ public class Automata {
     public void setCurrentState(State nextState) {
         System.out.println("Changement d'état : " + currentState + " -> " + nextState);
         currentState = nextState;
+        
     }
 }
