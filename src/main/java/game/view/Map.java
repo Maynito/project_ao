@@ -1,6 +1,7 @@
 package game.view;
 
-import javafx.scene.image.ImageView;
+import game.view.buildingViews.BuildingView;
+import javafx.scene.image.Image;
 
 public class Map {
 
@@ -14,7 +15,7 @@ public class Map {
     private double marginY;
 
     private BuildingView buildings[][];
-    private ImageView map[][];
+    private String[][] decors;
 
     public Map(int rows, int cols, int width, int height) {
         this.rows = rows;
@@ -27,7 +28,7 @@ public class Map {
         this.marginY = (1080 - totalGridHeight) / 2;
 
         buildings = new BuildingView[rows][cols];
-        map = new ImageView[rows][cols];
+        decors = new String[rows][cols];
     }
 
     public Map getInstance() {
@@ -79,14 +80,20 @@ public class Map {
     }
 
     public void removeBuilding(int i, int j) {
+        System.out.println("Removing building at " + i + " " + j);
+        BuildingView building = buildings[i][j];
+        if (building != null) {
+            building.getImageView().setVisible(false);
+        }
         buildings[i][j] = null;
     }
 
-    public ImageView[][] getMap() {
-        return map;
+
+    public void setDecor(int i, int j, String d) {
+        decors[i][j] = d;
     }
 
-    public void setDecor(int i, int j, ImageView img) {
-        map[i][j] = img;
+    public String getDecor(int i, int j) {
+        return decors[i][j];
     }
 }

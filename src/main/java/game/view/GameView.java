@@ -2,6 +2,8 @@ package game.view;
 
 import game.controller.Automata;
 import game.model.ressources.Ressource;
+import game.view.buildingViews.BuildingView;
+import game.view.buildingViews.HouseView;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -20,23 +22,26 @@ public class GameView {
 
     private static final int WINDOW_WIDTH = 1920;
     private static final int WINDOW_HEIGHT = 1080;
+    public boolean BuildingPlaced;
+    public boolean removeBuildingButtonClicked = false;
 
     private Stage stage;
     private Automata automata;
     Ressource rhum;
-    boolean houseButtonClicked = false;
-    final int rows = 12;
-    final int cols = 12;
-    final int width = 60;
-    final int height = 60;
+    public boolean BuildingButtonClicked = false;
+    public final int rows = 12;
+    public final int cols = 12;
+    public final int width = 60;
+    private final int height = 60;
     private final double totalGridWidth = cols * width;
     private final double totalGridHeight = rows * height;
-    final double marginX = (WINDOW_WIDTH - totalGridWidth) / 2;
-    final double marginY = (WINDOW_HEIGHT - totalGridHeight) / 2;
+    private final double marginX = (WINDOW_WIDTH - totalGridWidth) / 2;
+    private final double marginY = (WINDOW_HEIGHT - totalGridHeight) / 2;
+    private Pane pane;
     Image[][] board;
 
     Ressource[] ressources = new Ressource[1];
-    Map map;
+    public Map map;
 
     public GameView(Stage stage, Automata automata) {
         this.stage = stage;
@@ -49,14 +54,18 @@ public class GameView {
         return this;
     }
 
+    public Pane getPane() {
+        return this.pane;
+    }
+
     public void showGame(Stage stage) {
         stage.setTitle("Notre jeu de pirates");
 
-        Pane pane = new Pane();
+        this.pane = new Pane();
         Canvas canvas = createCanvas();
         board = generateBoard(canvas.getGraphicsContext2D());
 
-        VBox menu = createMenu(pane);
+        VBox menu = createMenu(pane, canvas);
         VBox topMenu = createTopMenu();
 
         pane.getChildren().addAll(topMenu, menu, canvas);
@@ -64,8 +73,6 @@ public class GameView {
         Scene scene = new Scene(pane, WINDOW_WIDTH, WINDOW_HEIGHT);
         stage.setScene(scene);
         stage.show();
-
-        setupCanvasInteractions(canvas, pane);
     }
 
     private Canvas createCanvas() {
@@ -76,7 +83,8 @@ public class GameView {
     }
 
     private Image[][] generateBoard(GraphicsContext gc) {
-        String[] imagesPath = {"/ground.png", "/herbe.png", "/water.png"};
+        String[] imagesPath = {"/ground.png", "/grass.png", "/water.png"};
+        String[] decors = {"ground", "grass", "water"};
         Image[] images = new Image[imagesPath.length];
         Image[][] board = new Image[rows][cols];
         Random rand = new Random();
@@ -92,12 +100,13 @@ public class GameView {
                 int index = rand.nextInt(images.length);
                 gc.drawImage(images[index], x, y, width, height);
                 board[i][j] = images[index];
+                map.setDecor(i, j, decors[index]);
             }
         }
         return board;
     }
 
-    private VBox createMenu(Pane pane) {
+    private VBox createMenu(Pane pane, Canvas canvas) {
         VBox menu = new VBox(10);
         menu.setLayoutX(0);
         menu.setLayoutY(0);
@@ -112,13 +121,19 @@ public class GameView {
         Button getRhumButton = new Button("Get Rhum");
         Button restartButton = new Button("Restart");
         Button constructHouseButton = new Button("Construct House");
+        Button destroyBuildingButton = new Button("Destroy Building");
 
-        menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton);
+        menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton, destroyBuildingButton);
 
-        constructHouseButton.setOnAction(e -> showBottomMenu(pane));
+        constructHouseButton.setOnAction(e -> showBottomMenu(pane, canvas));
         getRhumButton.setOnAction(e -> updateRhumQuantity(1, (Label) ((VBox) pane.getChildren().get(0)).getChildren().get(1)));
         quitButton.setOnAction(e -> System.exit(0));
         restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
+        destroyBuildingButton.setOnAction(e -> {
+            BuildingButtonClicked = false;
+            removeBuildingButtonClicked = true;
+            setupDestroyInteractions(canvas, pane);
+        });
 
         return menu;
     }
@@ -146,7 +161,7 @@ public class GameView {
         return topMenu;
     }
 
-    private void showBottomMenu(Pane pane) {
+    private void showBottomMenu(Pane pane, Canvas canvas) {
         VBox bottomMenu = new VBox(10);
         bottomMenu.setLayoutX(100);
         bottomMenu.setLayoutY(WINDOW_HEIGHT - 180);
@@ -160,20 +175,54 @@ public class GameView {
 
         Button houseButton = new Button();
         houseButton.setGraphic(houseImageView);
+        houseButton.setText("\nHouse");
         bottomMenu.getChildren().add(houseButton);
 
         pane.getChildren().add(bottomMenu);
 
         houseButton.setOnAction(e -> {
-            houseButtonClicked = true;
-
-//            pane.getChildren().remove(bottomMenu);
+            BuildingButtonClicked = true;
+            removeBuildingButtonClicked = false;
+            new HouseView(canvas, this);
         });
     }
 
-    private void setupCanvasInteractions(Canvas canvas, Pane pane) {
-        new HouseView(pane, canvas, this);
+    private void setupDestroyInteractions(Canvas canvas, Pane pane) {
+        canvas.setOnMouseClicked(e -> {
+            int j = (int) (e.getX() / map.getWidth());
+            int i = (int) (e.getY() / map.getHeight());
+        });
+
+        // crée un event pour toutes les images de batiments dans le pane
+        for (int i = 0; i < pane.getChildren().size(); i++) {
+            if (pane.getChildren().get(i) instanceof ImageView) {
+                ImageView img = (ImageView) pane.getChildren().get(i);
+                img.setOnMouseClicked(e -> {
+                    int imgI = (int) (img.getLayoutY() - map.getMarginY()) / map.getHeight();
+                    int imgJ = (int) (img.getLayoutX() - map.getMarginX()) / map.getWidth();
+                    deleteBuilding(imgI, imgJ, canvas);
+                });
+            }
+        }
     }
+
+    public Map getMap() {
+        return this.map;
+    }
+
+    public void hideBottomMenu() {
+        this.pane.getChildren().remove(this.pane.getChildren().size() - 1);
+    }
+
+    public void deleteBuilding(int i, int j, Canvas canvas) {
+        BuildingView building = this.map.getBuilding(i, j);
+        if (building != null) {
+            building.hideBuilding();
+            this.map.removeBuilding(i, j);
+        }
+    }
+
+
 
 //    void updateRessources() {
 //        for (Ressource ressource : ressources) {
