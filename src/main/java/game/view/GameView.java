@@ -1,7 +1,11 @@
 package game.view;
 
+import game.Manager;
+import game.RealTimeSystem;
 import game.controller.Automata;
 import game.model.ressources.Ressource;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -13,6 +17,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.util.Random;
 
@@ -37,10 +42,17 @@ public class GameView {
 
     Ressource[] ressources = new Ressource[1];
 
+    private Timeline timeline;
+
+    private Label rhumLabel;
+
     public GameView(Stage stage, Automata automata) {
         this.stage = stage;
         this.automata = automata;
         this.rhum = new Ressource("Rhum", 10);
+
+        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateRhumQuantity(1)));
+        timeline.setCycleCount(Timeline.INDEFINITE);
     }
 
     public GameView getInstance() {
@@ -64,6 +76,8 @@ public class GameView {
         stage.show();
 
         setupCanvasInteractions(canvas, pane);
+
+        timeline.play();
     }
 
     private Canvas createCanvas() {
@@ -114,16 +128,16 @@ public class GameView {
         menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton);
 
         constructHouseButton.setOnAction(e -> showBottomMenu(pane));
-        getRhumButton.setOnAction(e -> updateRhumQuantity(1, (Label) ((VBox) pane.getChildren().get(0)).getChildren().get(1)));
+        getRhumButton.setOnAction(e -> updateRhumQuantity(1));
         quitButton.setOnAction(e -> System.exit(0));
         restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
 
         return menu;
     }
 
-    private void updateRhumQuantity(int i, Label label) {
+    private void updateRhumQuantity(int i) {
         this.rhum.setQuantity(this.rhum.getQuantity() + i);
-        label.setText("Rhum : " + this.rhum.getQuantity());
+        rhumLabel.setText("Rhum : " + this.rhum.getQuantity());
     }
 
     private VBox createTopMenu() {
@@ -137,7 +151,7 @@ public class GameView {
         rhumImageView.setFitWidth(50);
         rhumImageView.setFitHeight(50);
 
-        Label rhumLabel = new Label("Rhum : " + this.rhum.getQuantity());
+        rhumLabel = new Label("Rhum : " + this.rhum.getQuantity());
         rhumLabel.setFont(new Font(20));
 
         topMenu.getChildren().addAll(rhumImageView, rhumLabel);
@@ -177,5 +191,6 @@ public class GameView {
 //            ressource.update();
 //        }
 //    }
+
 
 }
