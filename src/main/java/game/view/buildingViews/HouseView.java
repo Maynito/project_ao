@@ -1,7 +1,7 @@
-package game.view;
+package game.view.buildingViews;
 
+import game.view.GameView;
 import game.view.Map;
-
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -59,7 +59,7 @@ public class HouseView implements BuildingView {
 
 
                     gameView.houseButtonClicked = false;
-                    
+
                 }
             }
         });
