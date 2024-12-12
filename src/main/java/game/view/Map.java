@@ -16,6 +16,7 @@ public class Map {
 
     private BuildingView buildings[][];
     private String[][] decors;
+    private boolean[][] anyBuilding;
 
     public Map(int rows, int cols, int width, int height) {
         this.rows = rows;
@@ -29,6 +30,14 @@ public class Map {
 
         buildings = new BuildingView[rows][cols];
         decors = new String[rows][cols];
+        anyBuilding = new boolean[rows][cols];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                buildings[i][j] = null;
+                decors[i][j] = null;
+                anyBuilding[i][j] = false;
+            }
+        }
     }
 
     public Map getInstance() {
@@ -88,6 +97,13 @@ public class Map {
         buildings[i][j] = null;
     }
 
+    public boolean isAnyBuilding(int i, int j) {
+        return anyBuilding[i][j];
+    }
+
+    public void setAnyBuilding(int i, int j, boolean b) {
+        anyBuilding[i][j] = b;
+    }
 
     public void setDecor(int i, int j, String d) {
         decors[i][j] = d;
@@ -96,4 +112,5 @@ public class Map {
     public String getDecor(int i, int j) {
         return decors[i][j];
     }
+
 }

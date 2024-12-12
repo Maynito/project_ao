@@ -7,6 +7,8 @@ public class Ressource {
     private int production;
     private int consumption;
 
+
+
     public Ressource(String name, int quantity) {
         this.name = name;
         this.quantity = quantity;
