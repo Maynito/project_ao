@@ -143,7 +143,18 @@ public class GameView {
 
         menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton, destroyBuildingButton);
 
-        constructHouseButton.setOnAction(e -> showBottomMenu(pane, canvas));
+        constructHouseButton.setOnAction(e -> {
+            removeBuildingButtonClicked = false;
+            // remove the listener for the destroy button to avoid conflicts
+            for (int n = 0; n < pane.getChildren().size(); n++) {
+                if (pane.getChildren().get(n) instanceof ImageView) {
+                    ImageView img = (ImageView) pane.getChildren().get(n);
+                    img.setOnMouseClicked(null);
+                }
+            }
+            showBottomMenu(pane, canvas);
+        });
+
         getRhumButton.setOnAction(e -> updateRhumQuantity(1));
         quitButton.setOnAction(e -> System.exit(0));
         restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
@@ -222,6 +233,14 @@ public class GameView {
         if (building != null) {
             building.hideBuilding();
             this.map.removeBuilding(i, j);
+        }
+
+        // remove the listener for the destroy button to avoid conflicts
+        for (int n = 0; n < pane.getChildren().size(); n++) {
+            if (pane.getChildren().get(n) instanceof ImageView) {
+                ImageView img = (ImageView) pane.getChildren().get(n);
+                img.setOnMouseClicked(null);
+            }
         }
     }
 
