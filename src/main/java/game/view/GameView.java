@@ -1,7 +1,11 @@
 package game.view;
 
+import game.Manager;
+import game.RealTimeSystem;
 import game.controller.Automata;
+import game.controller.Controller;
 import game.model.ressources.Ressource;
+import game.model.ressources.RessourceManager;
 import game.view.buildingViews.BuildingView;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -24,6 +28,7 @@ public class GameView {
 
     private static final int WINDOW_WIDTH = 1920;
     private static final int WINDOW_HEIGHT = 1080;
+    private final RessourceManager ressourceManager;
     public boolean BuildingPlaced;
     public boolean removeBuildingButtonClicked = false;
 
@@ -49,16 +54,68 @@ public class GameView {
     private Timeline timeline;
 
     private Label rhumLabel;
+    private Label woodLabel;
+    private Label stoneLabel;
+    private Label coalLabel;
+    private Label ironLabel;
+    private Label steelLabel;
+    private Label cementLabel;
+    private Label toolsLabel;
+    private Label lumberLabel;
 
     public GameView(Stage stage, Automata automata) {
         this.stage = stage;
         this.automata = automata;
         this.map = new Map(rows, cols, width, height);
-        this.rhum = new Ressource("Rhum", 10);
-        rhum.setProduction(2);
+        this.ressourceManager = new RessourceManager();
 
-        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateRhumQuantity(rhum.getProduction())));
+        rhumLabel = new Label();
+        woodLabel = new Label();
+        stoneLabel = new Label();
+        coalLabel = new Label();
+        ironLabel = new Label();
+        steelLabel = new Label();
+        cementLabel = new Label();
+        toolsLabel = new Label();
+        lumberLabel = new Label();
+
+        // ajouter a timeline pour update le wood et rhum
+        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            updateLabels();
+        }));
         timeline.setCycleCount(Timeline.INDEFINITE);
+    }
+
+    private void updateLabels() {
+        Ressource wood = this.ressourceManager.getRessource(Ressource.ResourceType.WOOD);
+        Ressource rhum = this.ressourceManager.getRessource(Ressource.ResourceType.RHUM);
+        Ressource stone = this.ressourceManager.getRessource(Ressource.ResourceType.STONE);
+        Ressource coal = this.ressourceManager.getRessource(Ressource.ResourceType.COAL);
+        Ressource iron = this.ressourceManager.getRessource(Ressource.ResourceType.IRON);
+        Ressource steel = this.ressourceManager.getRessource(Ressource.ResourceType.STEEL);
+        Ressource cement = this.ressourceManager.getRessource(Ressource.ResourceType.CEMENT);
+        Ressource tools = this.ressourceManager.getRessource(Ressource.ResourceType.TOOLS);
+        Ressource lumber = this.ressourceManager.getRessource(Ressource.ResourceType.LUMBER);
+
+        wood.setQuantity(wood.getQuantity() + wood.getProduction());
+        rhum.setQuantity(rhum.getQuantity() + rhum.getProduction());
+        stone.setQuantity(stone.getQuantity() + stone.getProduction());
+        coal.setQuantity(coal.getQuantity() + coal.getProduction());
+        iron.setQuantity(iron.getQuantity() + iron.getProduction());
+        steel.setQuantity(steel.getQuantity() + steel.getProduction());
+        cement.setQuantity(cement.getQuantity() + cement.getProduction());
+        tools.setQuantity(tools.getQuantity() + tools.getProduction());
+        lumber.setQuantity(lumber.getQuantity() + lumber.getProduction());
+
+        woodLabel.setText("Wood : " + wood.getQuantity() + " (+" + wood.getProduction() + ")");
+        rhumLabel.setText("Rhum : " + rhum.getQuantity() + " (+" + rhum.getProduction() + ")");
+        stoneLabel.setText("Stone : " + stone.getQuantity() + " (+" + stone.getProduction() + ")");
+        coalLabel.setText("Coal : " + coal.getQuantity() + " (+" + coal.getProduction() + ")");
+        ironLabel.setText("Iron : " + iron.getQuantity() + " (+" + iron.getProduction() + ")");
+        steelLabel.setText("Steel : " + steel.getQuantity() + " (+" + steel.getProduction() + ")");
+        cementLabel.setText("Cement : " + cement.getQuantity() + " (+" + cement.getProduction() + ")");
+        toolsLabel.setText("Tools : " + tools.getQuantity() + " (+" + tools.getProduction() + ")");
+        lumberLabel.setText("Lumber : " + lumber.getQuantity() + " (+" + lumber.getProduction() + ")");
     }
 
     public GameView getInstance() {
@@ -81,7 +138,7 @@ public class GameView {
         board = generateBoard(canvas.getGraphicsContext2D());
 
         VBox menu = createMenu(pane, canvas);
-        VBox topMenu = createTopMenu();
+        HBox topMenu = createTopMenu();
 
         pane.getChildren().addAll(topMenu, menu, canvas);
 
@@ -136,12 +193,11 @@ public class GameView {
         menuLabel.setFont(new Font(20));
 
         Button quitButton = new Button("Quit");
-        Button getRhumButton = new Button("Get Rhum");
-        Button restartButton = new Button("Restart");
+        Button BackButton = new Button("Back");
         Button constructHouseButton = new Button("Construct House");
         Button destroyBuildingButton = new Button("Destroy Building");
 
-        menu.getChildren().addAll(menuLabel, quitButton, getRhumButton, restartButton, constructHouseButton, destroyBuildingButton);
+        menu.getChildren().addAll(menuLabel, quitButton, BackButton, constructHouseButton, destroyBuildingButton);
 
         constructHouseButton.setOnAction(e -> {
             removeBuildingButtonClicked = false;
@@ -155,9 +211,8 @@ public class GameView {
             showBottomMenu(pane, canvas);
         });
 
-        getRhumButton.setOnAction(e -> updateRhumQuantity(1));
         quitButton.setOnAction(e -> System.exit(0));
-        restartButton.setOnAction(e -> automata.setCurrentState(Automata.State.MAIN_MENU));
+
         destroyBuildingButton.setOnAction(e -> {
             BuildingButtonClicked = false;
             removeBuildingButtonClicked = true;
@@ -170,27 +225,88 @@ public class GameView {
         return menu;
     }
 
-    private void updateRhumQuantity(int i) {
-        this.rhum.setQuantity(this.rhum.getQuantity() + i);
-        rhumLabel.setText("Rhum : " + this.rhum.getQuantity() + " (+" + this.rhum.getProduction() + ")");
-    }
-
-    private VBox createTopMenu() {
-        VBox topMenu = new VBox(10);
+    private HBox createTopMenu() {
+        HBox topMenu = new HBox(10);
         topMenu.setLayoutX(100);
         topMenu.setLayoutY(0);
         topMenu.setPrefWidth(WINDOW_WIDTH - 100);
-        topMenu.setPrefHeight(100);
+        topMenu.setPrefHeight(70);
+        topMenu.setBackground(new Background(new BackgroundFill(Color.GRAY, null, null)));
 
         ImageView rhumImageView = new ImageView(new Image(getClass().getResource("/rhum.png").toExternalForm()));
-        rhumImageView.setFitWidth(50);
-        rhumImageView.setFitHeight(50);
+        rhumImageView.setFitWidth(40);
+        rhumImageView.setFitHeight(40);
 
-        // afficher la quantité ajouté chaque seconde
-        rhumLabel = new Label("Rhum : " + this.rhum.getQuantity() + " (+" + this.rhum.getProduction() + ")");
+        ImageView woodImageView = new ImageView(new Image(getClass().getResource("/wood.png").toExternalForm()));
+        woodImageView.setFitWidth(40);
+        woodImageView.setFitHeight(40);
+
+        ImageView stoneImageView = new ImageView(new Image(getClass().getResource("/stone.png").toExternalForm()));
+        stoneImageView.setFitWidth(40);
+        stoneImageView.setFitHeight(40);
+
+        ImageView coalImageView = new ImageView(new Image(getClass().getResource("/coal.png").toExternalForm()));
+        coalImageView.setFitWidth(40);
+        coalImageView.setFitHeight(40);
+
+        ImageView ironImageView = new ImageView(new Image(getClass().getResource("/iron.png").toExternalForm()));
+        ironImageView.setFitWidth(40);
+        ironImageView.setFitHeight(40);
+
+        ImageView steelImageView = new ImageView(new Image(getClass().getResource("/steel.png").toExternalForm()));
+        steelImageView.setFitWidth(40);
+        steelImageView.setFitHeight(40);
+
+        ImageView cementImageView = new ImageView(new Image(getClass().getResource("/cement.png").toExternalForm()));
+        cementImageView.setFitWidth(40);
+        cementImageView.setFitHeight(40);
+
+        ImageView toolsImageView = new ImageView(new Image(getClass().getResource("/tools.png").toExternalForm()));
+        toolsImageView.setFitWidth(40);
+        toolsImageView.setFitHeight(40);
+
+        ImageView lumberImageView = new ImageView(new Image(getClass().getResource("/lumber.png").toExternalForm()));
+        lumberImageView.setFitWidth(40);
+        lumberImageView.setFitHeight(40);
+
+        rhumLabel = new Label("Rhum : " + this.ressourceManager.getRessource(Ressource.ResourceType.RHUM).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.RHUM).getProduction() + ")");
         rhumLabel.setFont(new Font(20));
 
-        topMenu.getChildren().addAll(rhumImageView, rhumLabel);
+        woodLabel = new Label("Wood : " + this.ressourceManager.getRessource(Ressource.ResourceType.WOOD).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.WOOD).getProduction() + ")");
+        woodLabel.setFont(new Font(20));
+
+        stoneLabel = new Label("Stone : " + this.ressourceManager.getRessource(Ressource.ResourceType.STONE).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.STONE).getProduction() + ")");
+        stoneLabel.setFont(new Font(20));
+
+        coalLabel = new Label("Coal : " + this.ressourceManager.getRessource(Ressource.ResourceType.COAL).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.COAL).getProduction() + ")");
+        coalLabel.setFont(new Font(20));
+
+        ironLabel = new Label("Iron : " + this.ressourceManager.getRessource(Ressource.ResourceType.IRON).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.IRON).getProduction() + ")");
+        ironLabel.setFont(new Font(20));
+
+        steelLabel = new Label("Steel : " + this.ressourceManager.getRessource(Ressource.ResourceType.STEEL).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.STEEL).getProduction() + ")");
+        steelLabel.setFont(new Font(20));
+
+        cementLabel = new Label("Cement : " + this.ressourceManager.getRessource(Ressource.ResourceType.CEMENT).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.CEMENT).getProduction() + ")");
+        cementLabel.setFont(new Font(20));
+
+        toolsLabel = new Label("Tools : " + this.ressourceManager.getRessource(Ressource.ResourceType.TOOLS).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.TOOLS).getProduction() + ")");
+        toolsLabel.setFont(new Font(20));
+
+        lumberLabel = new Label("Lumber : " + this.ressourceManager.getRessource(Ressource.ResourceType.LUMBER).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.LUMBER).getProduction() + ")");
+        lumberLabel.setFont(new Font(20));
+
+        HBox rhumHBox = new HBox(10, rhumImageView, rhumLabel);
+        HBox woodHBox = new HBox(10, woodImageView, woodLabel);
+        HBox stoneHBox = new HBox(10, stoneImageView, stoneLabel);
+        HBox coalHBox = new HBox(10, coalImageView, coalLabel);
+        HBox ironHBox = new HBox(10, ironImageView, ironLabel);
+        HBox steelHBox = new HBox(10, steelImageView, steelLabel);
+        HBox cementHBox = new HBox(10, cementImageView, cementLabel);
+        HBox toolsHBox = new HBox(10, toolsImageView, toolsLabel);
+        HBox lumberHBox = new HBox(10, lumberImageView, lumberLabel);
+
+        topMenu.getChildren().addAll(rhumHBox, woodHBox, stoneHBox, coalHBox, ironHBox, steelHBox, cementHBox, toolsHBox, lumberHBox);
         return topMenu;
     }
 
@@ -244,13 +360,28 @@ public class GameView {
         }
     }
 
+        public void showPopUp(String message) {
+        VBox insufficientResourcesMenu = new VBox(10);
+        insufficientResourcesMenu.setLayoutX((WINDOW_WIDTH - 400) / 2);
+        insufficientResourcesMenu.setLayoutY((WINDOW_HEIGHT - 100) / 2);
+        insufficientResourcesMenu.setPrefWidth(400);
+        insufficientResourcesMenu.setPrefHeight(100);
+        insufficientResourcesMenu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
+
+        Label messageLabel = new Label(message);
+        messageLabel.setFont(new Font(20));
+
+        Button closeButton = new Button("Close");
+        closeButton.setOnAction(e -> {
+            pane.getChildren().remove(insufficientResourcesMenu);
+        });
+
+        insufficientResourcesMenu.getChildren().addAll(messageLabel, closeButton);
+        pane.getChildren().add(insufficientResourcesMenu);
 
 
-//    void updateRessources() {
-//        for (Ressource ressource : ressources) {
-//            ressource.update();
-//        }
-//    }
+
+    }
 
 
 }

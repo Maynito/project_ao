@@ -2,19 +2,31 @@ package game.model.ressources;
 
 public class Ressource {
 
-    private String name;
+
+    public enum ResourceType {
+        WOOD,
+        RHUM,
+        STONE,
+        COAL,
+        IRON,
+        STEEL,
+        CEMENT,
+        TOOLS,
+        LUMBER,
+    }
+
+    private ResourceType name;
     private int quantity;
     private int production;
     private int consumption;
 
-
-
-    public Ressource(String name, int quantity) {
+    public Ressource(ResourceType name, int quantity, int production) {
         this.name = name;
         this.quantity = quantity;
+        this.production = production;
     }
 
-    public String getName() {
+    public ResourceType getName() {
         return name;
     }
 
@@ -63,6 +75,10 @@ public class Ressource {
 
     public boolean hasEnough(int i) {
         return this.quantity >= i;
+    }
+
+    public void setRessourceQuantity(int i) {
+        this.quantity = this.quantity + i;
     }
 
 }
