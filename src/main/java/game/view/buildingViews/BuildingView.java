@@ -95,11 +95,15 @@ public class BuildingView {
                     img.setLayoutY(y);
                     map.setBuilding(i, j, this);
 
+                    // add ressources
+
                     showBuilding();
                     gameView.BuildingButtonClicked = false;
                     pane.getChildren().remove(bottomMenu);
                     // remove the listener
                     canvas.setOnMouseClicked(null);
+                } else {
+                    gameView.showPopUp("Cannot build here.");
                 }
             });
         }

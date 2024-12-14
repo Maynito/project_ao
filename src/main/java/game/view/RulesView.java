@@ -1,22 +1,12 @@
 package game.view;
 
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.VBox;
 import game.controller.Automata;
 
@@ -44,8 +34,8 @@ public class RulesView {
         Button backButton = new Button("Retour");
         backButton.setOnAction(e -> {
             automata.setCurrentState(Automata.State.MAIN_MENU);
-            View view = new View(stage, automata);
-            view.showMainMenu(stage);
+            MainMenuView mainMenuView = new MainMenuView(stage, automata);
+            mainMenuView.showMainMenu(stage);
         });
 
         layout.getChildren().addAll(title, rules, backButton);

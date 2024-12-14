@@ -1,5 +1,6 @@
 package game.controller;
 
+import game.view.MainMenuView;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import game.model.Model;
@@ -23,10 +24,15 @@ public class Controller {
         initializeViewActions();
     }
 
+    public Controller getInstance() {
+        return this;
+    }
+
     public void initializeViewActions() {
         switch (automata.getCurrentState()) {
             case MAIN_MENU:
-                view.showMainMenu(stage);
+                MainMenuView mainMenuView = new MainMenuView(stage, automata);
+                mainMenuView.showMainMenu(stage);
                 break;
             case GAME:
                 GameView gameView = new GameView(stage, automata);
