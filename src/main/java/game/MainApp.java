@@ -5,40 +5,29 @@ import javafx.stage.Stage;
 import game.controller.Controller;
 import game.model.Model;
 import game.view.View;
-import javafx.scene.Scene;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
 import game.controller.Automata;
 
 
+// Launches the application
 public class MainApp extends Application {
 
-    private RealTimeSystem realTimeSystem;
-
+    // Starts the application
     @Override
     public void start(Stage stage) {
+        // Create the MVC components
         Automata automata = new Automata();
         Model model = new Model();
-        View view = new View(stage, automata);
+        View view = new View(stage);
         Controller controller = new Controller(view, model, automata, stage);
 
+        // Set the controller in the view
+        controller.initializeView();
+
         controller.initializeViewActions();
-
-        Manager manager = new Manager();
-        realTimeSystem = new RealTimeSystem(manager);
-        realTimeSystem.start();
-
     }
 
-    public void stop() {
-        if (realTimeSystem != null) {
-            realTimeSystem.stop();
-        }
-    }
-
+    // Launches the application
     public static void main(String[] args) {
         launch(args);
     }
-
 }

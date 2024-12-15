@@ -1,26 +1,31 @@
 package game.controller;
 
+// Automata is used to manage the states of the game : main menu, game, pause menu, options menu, etc.
 public class Automata {
 
+    // Enumerated type for the states of the automata
     public enum State {
         MAIN_MENU,
-        GAME,
+        GAME_FILE,
+        GAME_RANDOM,
         PAUSE_MENU,
-        OPTIONS_MENU,
         QUIT,
-        RULES
+        RULES,
+        GAME_OVER,
+        WIN
     }
+
     private State currentState;
 
     public Automata() {
-        currentState = State.MAIN_MENU; // etat initial
+        currentState = State.MAIN_MENU; // Initial state
     }
 
+    // Getters and setters
     public State getCurrentState() {
         return currentState;
     }
     public void setCurrentState(State nextState) {
-        System.out.println("Changement d'état : " + currentState + " -> " + nextState);
         currentState = nextState;
     }
 }
