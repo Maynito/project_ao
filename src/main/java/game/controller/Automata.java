@@ -8,19 +8,20 @@ public class Automata {
         PAUSE_MENU,
         OPTIONS_MENU,
         QUIT,
-        RULES
+        RULES,
+        GAME_OVER,
+        WIN
     }
     private State currentState;
 
     public Automata() {
-        currentState = State.MAIN_MENU; // etat initial
+        currentState = State.MAIN_MENU; // Initial state
     }
 
     public State getCurrentState() {
         return currentState;
     }
     public void setCurrentState(State nextState) {
-        System.out.println("Changement d'état : " + currentState + " -> " + nextState);
         currentState = nextState;
         
     }

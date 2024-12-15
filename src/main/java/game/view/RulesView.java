@@ -1,5 +1,6 @@
 package game.view;
 
+import game.controller.Controller;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -12,12 +13,12 @@ import game.controller.Automata;
 
 public class RulesView {
 
-    private Automata automata;
+    private Controller controller;
     private Stage stage;
 
-    public RulesView(Stage stage, Automata automata) {
+    public RulesView(Stage stage, Controller controller) {
         this.stage = stage;
-        this.automata = automata;
+        this.controller = controller;
     }
 
     public void showRules(Stage stage) {
@@ -25,22 +26,25 @@ public class RulesView {
         layout.setPadding(new Insets(20));
         layout.setSpacing(10);
 
-        Label title = new Label("Règles");
+        Label title = new Label("Rules");
         title.setFont(new Font(20));
 
         TextArea rules = new TextArea();
-        rules.setText("Voici les règles du jeu:\n\n1. Règle 1\n2. Règle 2\n3. Règle 3");
+        rules.setText("The goal is to reach a number of 100 Tools\n" +
+                "\nWe won't tell you what resources you need to reach this goal\n" +
+                "\nYou will have to figure it out by yourself\n" +
+                "\nGood luck !");
 
-        Button backButton = new Button("Retour");
+        Button backButton = new Button("Back");
         backButton.setOnAction(e -> {
-            automata.setCurrentState(Automata.State.MAIN_MENU);
-            MainMenuView mainMenuView = new MainMenuView(stage, automata);
+            controller.setAutomataState(Automata.State.MAIN_MENU);
+            MainMenuView mainMenuView = new MainMenuView(stage, controller);
             mainMenuView.showMainMenu(stage);
         });
 
         layout.getChildren().addAll(title, rules, backButton);
 
-        Scene scene = new Scene(layout, 300, 300);
+        Scene scene = new Scene(layout, 400, 300);
         stage.setScene(scene);
         stage.show();
     }

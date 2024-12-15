@@ -1,5 +1,6 @@
 package game.view;
 
+import game.controller.Controller;
 import game.view.buildingViews.buildings.*;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
@@ -18,12 +19,12 @@ public class BuildingButtons {
 
     private void createButtons(Pane pane, Canvas canvas, HBox bottomMenu) {
         String[] buildingNames = {"cabin", "house", "appartment", "rumfactory", "quarry", "lumbermill", "windmill", "steelmill", "toolfactory"};
-        String[] buttonLabels = {"Cabin", "House", "Apartment", "Farm", "Quarry", "Lumber Mill", "Wind Mill", "Steel Mill", "Tool Factory"};
+        String[] buttonLabels = {"Cabin", "House", "Apartment", "Rhum Distillery", "Quarry", "Lumber Mill", "Wind Mill", "Steel Mill", "Tool Factory"};
         Class<?>[] buildingClasses = {Cabin.class, House.class, Appartment.class, RumDistillery.class, Quarry.class, LumberMill.class, WindMill.class, SteelMill.class, ToolFactory.class};
 
         for (int i = 0; i < buildingNames.length; i++) {
             ImageView imageView = new ImageView(new Image(getClass().getResource("/" + buildingNames[i] + ".png").toExternalForm()));
-            imageView.setFitWidth(60);
+            imageView.setFitHeight(60);
             imageView.setPreserveRatio(true);
 
             Button button = new Button("\n" + buttonLabels[i], imageView);

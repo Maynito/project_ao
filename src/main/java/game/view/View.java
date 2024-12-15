@@ -1,20 +1,17 @@
 package game.view;
 
+import game.controller.Controller;
 import javafx.stage.Stage;
-import game.controller.Automata;
-
 
 public class View {
     private Stage stage;
-    private Automata automata;
+    private Controller controller;
 
-    private RulesView rulesView;
-    private GameView gameView;
-
-    public View(Stage stage, Automata automata) {
+    public View(Stage stage) {
         this.stage = stage;
-        this.automata = automata;
-        this.rulesView = new RulesView(stage, automata);
-        this.gameView = new GameView(stage, automata);
+    }
+
+    public void setController(Controller controller) {
+        this.controller = controller;
     }
 }

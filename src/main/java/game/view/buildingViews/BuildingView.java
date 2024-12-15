@@ -1,12 +1,14 @@
 package game.view.buildingViews;
 
 import javafx.scene.image.ImageView;
-
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import game.view.GameView;
 import game.view.Map;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.util.Duration;
 
 import java.util.Objects;
 
@@ -23,9 +25,16 @@ public class BuildingView {
     private int j = -1;
     HBox bottomMenu;
     private final int[] size;
+    private int constructionTime;
+
+    java.util.Map<game.model.ressources.Ressource.ResourceType, Integer> requiredResources;
+    java.util.Map<game.model.ressources.Ressource.ResourceType, Integer> production;
+    java.util.Map<game.model.ressources.Ressource.ResourceType, Integer> consumption;
 
 
-    public BuildingView(Canvas canvas, GameView gameView, int[] size, ImageView img) {
+
+
+    public BuildingView(Canvas canvas, GameView gameView, int[] size, ImageView img, int constructionTime) {
         this.canvas = canvas;
         this.gameView = gameView.getInstance();
         this.map = gameView.map.getInstance();
@@ -33,7 +42,20 @@ public class BuildingView {
         this.size = size;
         this.img = img;
         this.bottomMenu = gameView.getBottomMenu();
+        this.constructionTime = constructionTime;
         setupCanvasInteractions();
+    }
+
+    public void setConstructionCost(java.util.Map<game.model.ressources.Ressource.ResourceType, Integer> requiredResources) {
+        this.requiredResources = requiredResources;
+    }
+
+    public void setProduction(java.util.Map<game.model.ressources.Ressource.ResourceType, Integer> production) {
+        this.production = production;
+    }
+
+    public void setConsumption(java.util.Map<game.model.ressources.Ressource.ResourceType, Integer> consumption) {
+        this.consumption = consumption;
     }
 
 
@@ -42,24 +64,18 @@ public class BuildingView {
         int[][] zone = getZone(i, j);
         for (int[] coord : zone) {
             if (coord[0] < 0 || coord[0] >= map.getRows() || coord[1] < 0 || coord[1] >= map.getCols()) {
-                System.out.println("Out of bounds " + coord[0] + " " + coord[1]);
                 return false;
             }
             if (map.getBuilding(coord[0], coord[1]) != null) {
-                System.out.println("Building already here 1" + coord[0] + " " + coord[1]);
                 return false;
             }
             if (Objects.equals(map.getDecor(coord[0], coord[1]), "water")) {
-                System.out.println("Not on water " + coord[0] + " " + coord[1]);
                 return false;
             }
-            System.out.println("Any building: " + coord[0] + " " + coord[1] + " " + map.isAnyBuilding(coord[0], coord[1]));
             if (map.isAnyBuilding(coord[0], coord[1])) {
-                System.out.println("Building already here 2" + coord[0] + " " + coord[1]);
                 return false;
             }
         }
-        System.out.println("Construction possible");
         return true;
     }
 
@@ -82,12 +98,27 @@ public class BuildingView {
                 this.j = (int) (e.getX() / map.getWidth());
                 this.i = (int) (e.getY() / map.getHeight());
 
-                System.out.println("i: " + i + " j: " + j);
                 if (constructionPossible(i, j)) {
                     x = j * map.getWidth() + map.getMarginX();
                     y = i * map.getHeight() + map.getMarginY();
 
-                    double ratio = img.getImage().getHeight() / img.getImage().getWidth();
+                    try {
+                        gameView.controller.checkRessources(requiredResources);
+                    } catch (IllegalArgumentException ex) {
+                        gameView.showPopUp("You need : " + requiredResources);
+                        return;
+                    }
+
+                    try {
+                        if (consumption != null) {
+                            gameView.controller.checkRessources(consumption);
+                        }
+                    } catch (IllegalArgumentException ex) {
+                        gameView.showPopUp("You'll need : " + consumption + " ressources to maintain this building.");
+                        return;
+                    }
+
+                    gameView.controller.removeRessources(requiredResources);
                     img.setPreserveRatio(true);
                     img.setFitWidth((map.getWidth()*size[0]));
 
@@ -95,9 +126,7 @@ public class BuildingView {
                     img.setLayoutY(y);
                     map.setBuilding(i, j, this);
 
-                    // add ressources
-
-                    showBuilding();
+                    startConstruction();
                     gameView.BuildingButtonClicked = false;
                     pane.getChildren().remove(bottomMenu);
                     // remove the listener
@@ -109,8 +138,20 @@ public class BuildingView {
         }
     }
 
+    private void startConstruction() {
+        showBuilding();
+        img.setOpacity(0.6);
+
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(constructionTime), e -> {
+            img.setOpacity(1);
+            gameView.controller.addBuilding(requiredResources, production, consumption, i, j);
+        }));
+        timeline.setCycleCount(1);
+        timeline.play();
+    }
+
     public void showBuilding() {
-        this.img.setVisible(true);
+        img.setVisible(true);
         pane.getChildren().add(this.img);
 
         int [][] zone = getZone(i, j);

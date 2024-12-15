@@ -1,39 +1,32 @@
 package game.model.buildings;
+
+import game.model.buildings.Building;
 import game.model.ressources.Ressource;
+import java.util.Map;
 
 public abstract class BuildingDecorator extends Building {
     protected Building decoratedBuilding;
 
     public BuildingDecorator(Building decoratedBuilding) {
-        super(new Builder(decoratedBuilding.getName())
-                .requiredRessource(decoratedBuilding.getRequiredRessource(), decoratedBuilding.getRequiredQuantity())
+        super(new Builder()
+                .requiredResources(decoratedBuilding.getRequiredResources())
                 .production(decoratedBuilding.getProduction())
                 .consumption(decoratedBuilding.getConsumption()));
         this.decoratedBuilding = decoratedBuilding;
     }
 
     @Override
-    public String getName() {
-        return decoratedBuilding.getName();
+    public Map<Ressource.ResourceType, Integer> getRequiredResources() {
+        return decoratedBuilding.getRequiredResources();
     }
 
     @Override
-    public Ressource getRequiredRessource() {
-        return decoratedBuilding.getRequiredRessource();
-    }
-
-    @Override
-    public int getRequiredQuantity() {
-        return decoratedBuilding.getRequiredQuantity();
-    }
-
-    @Override
-    public int getProduction() {
+    public Map<Ressource.ResourceType, Integer> getProduction() {
         return decoratedBuilding.getProduction();
     }
 
     @Override
-    public int getConsumption() {
+    public Map<Ressource.ResourceType, Integer> getConsumption() {
         return decoratedBuilding.getConsumption();
     }
 }

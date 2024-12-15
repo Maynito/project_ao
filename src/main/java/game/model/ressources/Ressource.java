@@ -34,19 +34,20 @@ public class Ressource {
         return quantity;
     }
 
-    public void addQuantity(int quantity) {
-        this.quantity += quantity;
-    }
-
     public int getProduction() {
         return production;
     }
 
-    public void setProduction(int production) {
-        this.production = production;
+    public int getConsumption() {
+        return consumption;
     }
-    public void getConsumption(int consumption) {
-        this.consumption = consumption;
+
+    public void addQuantity(int quantity) {
+        this.quantity += quantity;
+    }
+
+    public void consume(int i) {
+        this.quantity -= i;
     }
 
     public void increaseProduction(int production) {
@@ -69,16 +70,20 @@ public class Ressource {
         this.quantity = i;
     }
 
-    public void consume(int i) {
-        this.quantity -= i;
-    }
-
     public boolean hasEnough(int i) {
         return this.quantity >= i;
     }
 
-    public void setRessourceQuantity(int i) {
-        this.quantity = this.quantity + i;
+    public void updateRessourceQuantity() throws IllegalArgumentException, OutOfMemoryError
+    {
+        this.quantity += this.production - this.consumption;
+        if (this.quantity < 0) {
+            // not enough ressources, you've lost
+            throw new IllegalArgumentException("Not enough ressources");
+        }
+        if (this.getName() == ResourceType.TOOLS && this.quantity > 100) {
+            // you've won
+            throw new OutOfMemoryError("You won");
+        }
     }
-
 }

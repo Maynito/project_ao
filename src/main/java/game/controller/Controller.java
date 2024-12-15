@@ -1,13 +1,15 @@
 package game.controller;
 
-import game.view.MainMenuView;
+import game.model.buildings.Building;
+import game.model.ressources.Ressource;
+import game.view.*;
+import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import game.model.Model;
-import game.view.View;
 import javafx.stage.Stage;
-import game.view.RulesView;
-import game.view.GameView;
+
+import java.util.Map;
 
 public class Controller {
 
@@ -16,11 +18,22 @@ public class Controller {
     private Automata automata;
     private Stage stage;
 
+    MainMenuView mainMenuView;
+    GameView gameView;
+    RulesView rulesView;
+    GameOverView gameOverView;
+    WinView winView;
+
     public Controller(View view, Model model, Automata automata, Stage stage) {
         this.view = view;
         this.model = model;
         this.automata = automata;
         this.stage = stage;
+        mainMenuView = new MainMenuView(stage, this);
+        gameView = new GameView(stage, this);
+        rulesView = new RulesView(stage, this);
+        gameOverView = new GameOverView(stage, this);
+        winView = new WinView(stage, this);
         initializeViewActions();
     }
 
@@ -29,26 +42,71 @@ public class Controller {
     }
 
     public void initializeViewActions() {
+        gameView.getTimeline().getKeyFrames().clear();
+        gameView.getTimeline().stop();
         switch (automata.getCurrentState()) {
             case MAIN_MENU:
-                MainMenuView mainMenuView = new MainMenuView(stage, automata);
                 mainMenuView.showMainMenu(stage);
                 break;
             case GAME:
-                GameView gameView = new GameView(stage, automata);
+                model = new Model();
+                gameView = new GameView(stage, this);
                 gameView.showGame(stage);
                 break;
             case RULES:
-                RulesView rulesView = new RulesView(stage, automata);
                 rulesView.showRules(stage);
                 break;
             case QUIT:
-                // L'état QUIT ferme l'application, rien à faire ici
+                break;
+            case GAME_OVER:
+                gameOverView.showGameOver(stage);
+                break;
+            case WIN:
+                winView.showWin(stage);
                 break;
 
             default:
                 throw new IllegalStateException("Unknown state: " + automata.getCurrentState());
         }
     }
+
+    public void initializeView() {
+        this.view.setController(this);
+    }
+
+    public Ressource getRessource(Ressource.ResourceType type) {
+        return model.getRessource(type);
+    }
+
+    public void addBuilding(Map<Ressource.ResourceType, Integer> requiredResources, Map<Ressource.ResourceType, Integer> production, Map<Ressource.ResourceType, Integer> consumption, int i, int j) {
+        model.addBuilding(requiredResources, production, consumption, i, j);
+    }
+
+    public void checkRessources(Map<Ressource.ResourceType, Integer> requiredResources) throws IllegalArgumentException {
+        model.checkRessources(requiredResources);
+    }
+
+    public void removeRessources(Map<Ressource.ResourceType, Integer> requiredResources) {
+        model.removeRessources(requiredResources);
+    }
+
+    public void removeBuilding(int i, int j) {
+        model.removeBuilding(i, j);
+    }
+
+    public void updateRessources() {
+        try {
+            model.updateRessources();
+        } catch (OutOfMemoryError e) {
+            setAutomataState(Automata.State.WIN);
+        }
+    }
+
+    public void setAutomataState(Automata.State state) {
+        automata.setCurrentState(state);
+        initializeViewActions();
+    }
+
+
 
 }

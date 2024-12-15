@@ -20,8 +20,11 @@ public class MainApp extends Application {
     public void start(Stage stage) {
         Automata automata = new Automata();
         Model model = new Model();
-        View view = new View(stage, automata);
+        View view = new View(stage);
         Controller controller = new Controller(view, model, automata, stage);
+
+        // Set the controller in the view
+        controller.initializeView();
 
         controller.initializeViewActions();
 

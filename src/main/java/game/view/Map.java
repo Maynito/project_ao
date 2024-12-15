@@ -92,6 +92,7 @@ public class Map {
         System.out.println("Removing building at " + i + " " + j);
         BuildingView building = buildings[i][j];
         if (building != null) {
+
             building.getImageView().setVisible(false);
         }
         buildings[i][j] = null;

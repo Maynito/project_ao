@@ -1,7 +1,5 @@
 package game.view;
 
-import game.Manager;
-import game.RealTimeSystem;
 import game.controller.Automata;
 import game.controller.Controller;
 import game.model.ressources.Ressource;
@@ -22,6 +20,9 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.Random;
 
 public class GameView {
@@ -33,8 +34,7 @@ public class GameView {
     public boolean removeBuildingButtonClicked = false;
 
     private Stage stage;
-    private Automata automata;
-    Ressource rhum;
+    public Controller controller;
     public boolean BuildingButtonClicked = false;
     public final int rows = 24;
     public final int cols = 24;
@@ -52,6 +52,7 @@ public class GameView {
     public Map map;
 
     private Timeline timeline;
+    boolean isTimelineStarted;
 
     private Label rhumLabel;
     private Label woodLabel;
@@ -63,9 +64,9 @@ public class GameView {
     private Label toolsLabel;
     private Label lumberLabel;
 
-    public GameView(Stage stage, Automata automata) {
+    public GameView(Stage stage, Controller controller) {
         this.stage = stage;
-        this.automata = automata;
+        this.controller = controller;
         this.map = new Map(rows, cols, width, height);
         this.ressourceManager = new RessourceManager();
 
@@ -79,6 +80,7 @@ public class GameView {
         toolsLabel = new Label();
         lumberLabel = new Label();
 
+
         // ajouter a timeline pour update le wood et rhum
         timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             updateLabels();
@@ -86,36 +88,27 @@ public class GameView {
         timeline.setCycleCount(Timeline.INDEFINITE);
     }
 
+    public Timeline getTimeline() {
+        return this.timeline;
+    }
+
     private void updateLabels() {
-        Ressource wood = this.ressourceManager.getRessource(Ressource.ResourceType.WOOD);
-        Ressource rhum = this.ressourceManager.getRessource(Ressource.ResourceType.RHUM);
-        Ressource stone = this.ressourceManager.getRessource(Ressource.ResourceType.STONE);
-        Ressource coal = this.ressourceManager.getRessource(Ressource.ResourceType.COAL);
-        Ressource iron = this.ressourceManager.getRessource(Ressource.ResourceType.IRON);
-        Ressource steel = this.ressourceManager.getRessource(Ressource.ResourceType.STEEL);
-        Ressource cement = this.ressourceManager.getRessource(Ressource.ResourceType.CEMENT);
-        Ressource tools = this.ressourceManager.getRessource(Ressource.ResourceType.TOOLS);
-        Ressource lumber = this.ressourceManager.getRessource(Ressource.ResourceType.LUMBER);
+        controller.updateRessources();
+        updateLabel(woodLabel, Ressource.ResourceType.WOOD);
+        updateLabel(rhumLabel, Ressource.ResourceType.RHUM);
+        updateLabel(stoneLabel, Ressource.ResourceType.STONE);
+        updateLabel(coalLabel, Ressource.ResourceType.COAL);
+        updateLabel(ironLabel, Ressource.ResourceType.IRON);
+        updateLabel(steelLabel, Ressource.ResourceType.STEEL);
+        updateLabel(cementLabel, Ressource.ResourceType.CEMENT);
+        updateLabel(toolsLabel, Ressource.ResourceType.TOOLS);
+        updateLabel(lumberLabel, Ressource.ResourceType.LUMBER);
+    }
 
-        wood.setQuantity(wood.getQuantity() + wood.getProduction());
-        rhum.setQuantity(rhum.getQuantity() + rhum.getProduction());
-        stone.setQuantity(stone.getQuantity() + stone.getProduction());
-        coal.setQuantity(coal.getQuantity() + coal.getProduction());
-        iron.setQuantity(iron.getQuantity() + iron.getProduction());
-        steel.setQuantity(steel.getQuantity() + steel.getProduction());
-        cement.setQuantity(cement.getQuantity() + cement.getProduction());
-        tools.setQuantity(tools.getQuantity() + tools.getProduction());
-        lumber.setQuantity(lumber.getQuantity() + lumber.getProduction());
-
-        woodLabel.setText("Wood : " + wood.getQuantity() + " (+" + wood.getProduction() + ")");
-        rhumLabel.setText("Rhum : " + rhum.getQuantity() + " (+" + rhum.getProduction() + ")");
-        stoneLabel.setText("Stone : " + stone.getQuantity() + " (+" + stone.getProduction() + ")");
-        coalLabel.setText("Coal : " + coal.getQuantity() + " (+" + coal.getProduction() + ")");
-        ironLabel.setText("Iron : " + iron.getQuantity() + " (+" + iron.getProduction() + ")");
-        steelLabel.setText("Steel : " + steel.getQuantity() + " (+" + steel.getProduction() + ")");
-        cementLabel.setText("Cement : " + cement.getQuantity() + " (+" + cement.getProduction() + ")");
-        toolsLabel.setText("Tools : " + tools.getQuantity() + " (+" + tools.getProduction() + ")");
-        lumberLabel.setText("Lumber : " + lumber.getQuantity() + " (+" + lumber.getProduction() + ")");
+    private void updateLabel(Label label, Ressource.ResourceType type) {
+        Ressource ressource = controller.getRessource(type);
+        label.setText("\n" + type.name() + " : " + ressource.getQuantity() + " +" + ressource.getProduction() + " -" + ressource.getConsumption());
+        label.setFont(new Font(15));
     }
 
     public GameView getInstance() {
@@ -131,23 +124,30 @@ public class GameView {
     }
 
     public void showGame(Stage stage) {
-        stage.setTitle("Notre jeu de pirates");
+        stage.setTitle("Out Pirates game !");
 
         this.pane = new Pane();
         Canvas canvas = createCanvas();
-        board = generateBoard(canvas.getGraphicsContext2D());
+
+        board = loadDecorsFromFile(canvas.getGraphicsContext2D(), "src/main/resources/map.txt");
+//        board = generateBoard(canvas.getGraphicsContext2D());
 
         VBox menu = createMenu(pane, canvas);
         HBox topMenu = createTopMenu();
 
         pane.getChildren().addAll(topMenu, menu, canvas);
 
+        pane.setBackground(new Background(new BackgroundFill(Color.LIGHTBLUE, null, null)));
         Scene scene = new Scene(pane, WINDOW_WIDTH, WINDOW_HEIGHT);
         stage.setScene(scene);
         stage.show();
 
 
-        timeline.play();
+
+        if (!isTimelineStarted) {
+            timeline.play();
+            isTimelineStarted = true;
+        }
     }
 
     private Canvas createCanvas() {
@@ -156,6 +156,48 @@ public class GameView {
         canvas.setLayoutY(marginY);
         return canvas;
     }
+
+    private Image[][] loadDecorsFromFile(GraphicsContext gc, String filePath) {
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            String[] imagesPath = {"/sand.png", "/grass.png", "/water.png"};
+            Image[] images = new Image[imagesPath.length];
+            String[] decors = {"sand", "grass", "water"};
+            Image[][] board = new Image[rows][cols];
+
+            for (int i = 0; i < imagesPath.length; i++) {
+                images[i] = new Image(getClass().getResource(imagesPath[i]).toExternalForm());
+            }
+            String line;
+            int i = 0;
+            while ((line = br.readLine()) != null) {
+                String[] decorsList = line.split(",");
+                int j = 0; // Reset column index for each new row
+                for (String decor : decorsList) {
+                    int index = switch (decor) {
+                        case "g" -> 1;
+                        case "w" -> 2;
+                        default -> 0;
+                    };
+                    gc.drawImage(images[index], j * width, i * height, width, height);
+                    board[i][j] = images[index];
+                    map.setDecor(i, j, decors[index]);
+                    j++;
+                }
+                i++;
+            }
+            for (int k = 0; k < rows; k++) {
+                for (int l = 0; l < cols; l++) {
+                    System.out.print(map.getDecor(k, l) + " ");
+                }
+                System.out.println();
+            }
+            return board;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 
     private Image[][] generateBoard(GraphicsContext gc) {
         String[] imagesPath = {"/sand.png", "/grass.png", "/water.png"};
@@ -201,6 +243,12 @@ public class GameView {
 
         constructHouseButton.setOnAction(e -> {
             removeBuildingButtonClicked = false;
+
+            // change mouse cursor
+            canvas.setOnMouseEntered(ev -> {
+                canvas.getScene().setCursor(javafx.scene.Cursor.DEFAULT);
+            });
+
             // remove the listener for the destroy button to avoid conflicts
             for (int n = 0; n < pane.getChildren().size(); n++) {
                 if (pane.getChildren().get(n) instanceof ImageView) {
@@ -212,6 +260,12 @@ public class GameView {
         });
 
         quitButton.setOnAction(e -> System.exit(0));
+
+        BackButton.setOnAction(e -> {
+            controller.setAutomataState(Automata.State.MAIN_MENU);
+            MainMenuView mainMenuView = new MainMenuView(stage, controller);
+            mainMenuView.showMainMenu(stage);
+        });
 
         destroyBuildingButton.setOnAction(e -> {
             BuildingButtonClicked = false;
@@ -225,90 +279,26 @@ public class GameView {
         return menu;
     }
 
-    private HBox createTopMenu() {
-        HBox topMenu = new HBox(10);
-        topMenu.setLayoutX(100);
-        topMenu.setLayoutY(0);
-        topMenu.setPrefWidth(WINDOW_WIDTH - 100);
-        topMenu.setPrefHeight(70);
-        topMenu.setBackground(new Background(new BackgroundFill(Color.GRAY, null, null)));
+private HBox createTopMenu() {
+    HBox topMenu = new HBox(10);
+    topMenu.setLayoutX(100);
+    topMenu.setLayoutY(0);
+    topMenu.setPrefSize(WINDOW_WIDTH - 100, 70);
+    topMenu.setBackground(new Background(new BackgroundFill(Color.WHITE, null, null)));
 
-        ImageView rhumImageView = new ImageView(new Image(getClass().getResource("/rhum.png").toExternalForm()));
-        rhumImageView.setFitWidth(40);
-        rhumImageView.setFitHeight(40);
+    String[] imagePaths = {"/rhum.png", "/wood.png", "/stone.png", "/coal.png", "/iron.png", "/steel.png", "/cement.png", "/tools.png", "/lumber.png"};
+    Label[] labels = {rhumLabel, woodLabel, stoneLabel, coalLabel, ironLabel, steelLabel, cementLabel, toolsLabel, lumberLabel};
 
-        ImageView woodImageView = new ImageView(new Image(getClass().getResource("/wood.png").toExternalForm()));
-        woodImageView.setFitWidth(40);
-        woodImageView.setFitHeight(40);
-
-        ImageView stoneImageView = new ImageView(new Image(getClass().getResource("/stone.png").toExternalForm()));
-        stoneImageView.setFitWidth(40);
-        stoneImageView.setFitHeight(40);
-
-        ImageView coalImageView = new ImageView(new Image(getClass().getResource("/coal.png").toExternalForm()));
-        coalImageView.setFitWidth(40);
-        coalImageView.setFitHeight(40);
-
-        ImageView ironImageView = new ImageView(new Image(getClass().getResource("/iron.png").toExternalForm()));
-        ironImageView.setFitWidth(40);
-        ironImageView.setFitHeight(40);
-
-        ImageView steelImageView = new ImageView(new Image(getClass().getResource("/steel.png").toExternalForm()));
-        steelImageView.setFitWidth(40);
-        steelImageView.setFitHeight(40);
-
-        ImageView cementImageView = new ImageView(new Image(getClass().getResource("/cement.png").toExternalForm()));
-        cementImageView.setFitWidth(40);
-        cementImageView.setFitHeight(40);
-
-        ImageView toolsImageView = new ImageView(new Image(getClass().getResource("/tools.png").toExternalForm()));
-        toolsImageView.setFitWidth(40);
-        toolsImageView.setFitHeight(40);
-
-        ImageView lumberImageView = new ImageView(new Image(getClass().getResource("/lumber.png").toExternalForm()));
-        lumberImageView.setFitWidth(40);
-        lumberImageView.setFitHeight(40);
-
-        rhumLabel = new Label("Rhum : " + this.ressourceManager.getRessource(Ressource.ResourceType.RHUM).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.RHUM).getProduction() + ")");
-        rhumLabel.setFont(new Font(20));
-
-        woodLabel = new Label("Wood : " + this.ressourceManager.getRessource(Ressource.ResourceType.WOOD).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.WOOD).getProduction() + ")");
-        woodLabel.setFont(new Font(20));
-
-        stoneLabel = new Label("Stone : " + this.ressourceManager.getRessource(Ressource.ResourceType.STONE).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.STONE).getProduction() + ")");
-        stoneLabel.setFont(new Font(20));
-
-        coalLabel = new Label("Coal : " + this.ressourceManager.getRessource(Ressource.ResourceType.COAL).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.COAL).getProduction() + ")");
-        coalLabel.setFont(new Font(20));
-
-        ironLabel = new Label("Iron : " + this.ressourceManager.getRessource(Ressource.ResourceType.IRON).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.IRON).getProduction() + ")");
-        ironLabel.setFont(new Font(20));
-
-        steelLabel = new Label("Steel : " + this.ressourceManager.getRessource(Ressource.ResourceType.STEEL).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.STEEL).getProduction() + ")");
-        steelLabel.setFont(new Font(20));
-
-        cementLabel = new Label("Cement : " + this.ressourceManager.getRessource(Ressource.ResourceType.CEMENT).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.CEMENT).getProduction() + ")");
-        cementLabel.setFont(new Font(20));
-
-        toolsLabel = new Label("Tools : " + this.ressourceManager.getRessource(Ressource.ResourceType.TOOLS).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.TOOLS).getProduction() + ")");
-        toolsLabel.setFont(new Font(20));
-
-        lumberLabel = new Label("Lumber : " + this.ressourceManager.getRessource(Ressource.ResourceType.LUMBER).getQuantity() + " (+" + this.ressourceManager.getRessource(Ressource.ResourceType.LUMBER).getProduction() + ")");
-        lumberLabel.setFont(new Font(20));
-
-        HBox rhumHBox = new HBox(10, rhumImageView, rhumLabel);
-        HBox woodHBox = new HBox(10, woodImageView, woodLabel);
-        HBox stoneHBox = new HBox(10, stoneImageView, stoneLabel);
-        HBox coalHBox = new HBox(10, coalImageView, coalLabel);
-        HBox ironHBox = new HBox(10, ironImageView, ironLabel);
-        HBox steelHBox = new HBox(10, steelImageView, steelLabel);
-        HBox cementHBox = new HBox(10, cementImageView, cementLabel);
-        HBox toolsHBox = new HBox(10, toolsImageView, toolsLabel);
-        HBox lumberHBox = new HBox(10, lumberImageView, lumberLabel);
-
-        topMenu.getChildren().addAll(rhumHBox, woodHBox, stoneHBox, coalHBox, ironHBox, steelHBox, cementHBox, toolsHBox, lumberHBox);
-        return topMenu;
+    for (int i = 0; i < imagePaths.length; i++) {
+        ImageView imageView = new ImageView(new Image(getClass().getResource(imagePaths[i]).toExternalForm()));
+        imageView.setPreserveRatio(true);
+        imageView.setFitWidth(40);
+        HBox hBox = new HBox(10, imageView, labels[i]);
+        topMenu.getChildren().add(hBox);
     }
+
+    return topMenu;
+}
 
     private void showBottomMenu(Pane pane, Canvas canvas) {
         bottomMenu = new HBox(10);
@@ -327,6 +317,11 @@ public class GameView {
             int i = (int) (e.getY() / map.getHeight());
         });
 
+        // change mouse cursor
+        canvas.setOnMouseEntered(e -> {
+            canvas.getScene().setCursor(javafx.scene.Cursor.CROSSHAIR);
+        });
+
         // crée un event pour toutes les images de batiments dans le pane
         for (int i = 0; i < pane.getChildren().size(); i++) {
             if (pane.getChildren().get(i) instanceof ImageView) {
@@ -334,7 +329,10 @@ public class GameView {
                 img.setOnMouseClicked(e -> {
                     int imgI = (int) (img.getLayoutY() - map.getMarginY()) / map.getHeight();
                     int imgJ = (int) (img.getLayoutX() - map.getMarginX()) / map.getWidth();
-                    deleteBuilding(imgI, imgJ, canvas);
+                    if (img.getOpacity() == 0.6)
+                        showPopUp("Cannot destroy a building under construction");
+                    else
+                        deleteBuilding(imgI, imgJ, canvas);
                 });
             }
         }
@@ -349,7 +347,13 @@ public class GameView {
         if (building != null) {
             building.hideBuilding();
             this.map.removeBuilding(i, j);
+            controller.removeBuilding(i, j);
         }
+
+        // change mouse cursor
+        canvas.setOnMouseEntered(e -> {
+            canvas.getScene().setCursor(javafx.scene.Cursor.DEFAULT);
+        });
 
         // remove the listener for the destroy button to avoid conflicts
         for (int n = 0; n < pane.getChildren().size(); n++) {
@@ -369,7 +373,7 @@ public class GameView {
         insufficientResourcesMenu.setBackground(new Background(new BackgroundFill(Color.LIGHTGRAY, null, null)));
 
         Label messageLabel = new Label(message);
-        messageLabel.setFont(new Font(20));
+        messageLabel.setFont(new Font(15));
 
         Button closeButton = new Button("Close");
         closeButton.setOnAction(e -> {
@@ -378,10 +382,5 @@ public class GameView {
 
         insufficientResourcesMenu.getChildren().addAll(messageLabel, closeButton);
         pane.getChildren().add(insufficientResourcesMenu);
-
-
-
     }
-
-
 }
