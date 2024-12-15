@@ -4,6 +4,7 @@ import game.model.buildings.Building;
 import game.model.ressources.Ressource;
 import java.util.Map;
 
+// For the moment we don't really use Decorators but they could be useful in the future if we need to add new functionalities to the Building class
 public abstract class BuildingDecorator extends Building {
     protected Building decoratedBuilding;
 

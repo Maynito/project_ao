@@ -1,9 +1,11 @@
 package game.model.ressources;
 
+// Class that represents all the resources in the game
 public class RessourceManager {
 
     private Ressource[] ressources;
 
+    // Initialize the resources array with the different types of resources
     public RessourceManager() {
         ressources = new Ressource[9];
         ressources[0] = new Ressource(Ressource.ResourceType.RHUM, 50, 0);
@@ -17,6 +19,7 @@ public class RessourceManager {
         ressources[8] = new Ressource(Ressource.ResourceType.LUMBER, 0,0);
     }
 
+    // Adds production to a resource
     public void addProduction(Ressource.ResourceType name, int quantity) {
         for (Ressource ressource : ressources) {
             if (ressource.getName().equals(name)) {
@@ -25,6 +28,7 @@ public class RessourceManager {
         }
     }
 
+    // Adds consumption to a resource
     public void addConsumption(Ressource.ResourceType name, int quantity) {
         for (Ressource ressource : ressources) {
             if (ressource.getName().equals(name)) {
@@ -33,22 +37,25 @@ public class RessourceManager {
         }
     }
 
+    // Removes production from a resource
     public void removeProduction(Ressource.ResourceType name, int quantity) {
         for (Ressource ressource : ressources) {
             if (ressource.getName().equals(name)) {
-                ressource.increaseProduction(-quantity);
+                ressource.decreaseProduction(quantity);
             }
         }
     }
 
+    // Removes consumption from a resource
     public void removeConsumption(Ressource.ResourceType name, int quantity) {
         for (Ressource ressource : ressources) {
             if (ressource.getName().equals(name)) {
-                ressource.increaseConsumption(-quantity);
+                ressource.decreaseConsumption(quantity);
             }
         }
     }
 
+    // Gets a resource by its type
     public Ressource getRessource(Ressource.ResourceType ressource) {
         for (Ressource r : ressources) {
             if (r.getName().equals(ressource)) {
@@ -58,6 +65,7 @@ public class RessourceManager {
         return null;
     }
 
+    // Increases the quantity of a resource
     public void increase(Ressource.ResourceType name, int quantity) {
         for (Ressource ressource : ressources) {
             if (ressource.getName().equals(name)) {
@@ -66,6 +74,7 @@ public class RessourceManager {
         }
     }
 
+    // Decreases the quantity of a resource
     public void decrease(Ressource.ResourceType name, int quantity) {
         for (Ressource ressource : ressources) {
             if (ressource.getName().equals(name)) {
@@ -74,6 +83,7 @@ public class RessourceManager {
         }
     }
 
+    // Updates the quantity of all resources according to the production and consumption
     public void updateRessources() throws IllegalArgumentException, OutOfMemoryError {
         for (Ressource ressource : ressources) {
             ressource.updateRessourceQuantity();

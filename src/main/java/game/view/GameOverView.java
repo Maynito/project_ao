@@ -9,6 +9,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
+// This class is responsible for displaying the game over screen
 public class GameOverView {
 
     private Controller controller;
@@ -19,6 +20,7 @@ public class GameOverView {
         this.controller = controller;
     }
 
+    // This method displays the game over screen
     public void showGameOver (Stage stage) {
         VBox layout = new VBox(10);
         layout.setPadding(new Insets(20));
@@ -27,6 +29,7 @@ public class GameOverView {
         Label title = new Label("YOU LOST");
         title.setFont(new Font(30));
 
+        // Button to go back to the main menu
         Button backButton = new Button("Back to Main Menu");
         backButton.setOnAction(e -> {
             controller.setAutomataState(game.controller.Automata.State.MAIN_MENU);
@@ -36,6 +39,7 @@ public class GameOverView {
 
         layout.getChildren().addAll(title, backButton);
 
+        // Display the scene
         Scene scene = new Scene(layout, 300, 200);
         stage.setScene(scene);
         stage.show();

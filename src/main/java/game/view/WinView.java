@@ -9,8 +9,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
+// This class is responsible for displaying the win screen
 public class WinView {
-
     private Controller controller;
     private Stage stage;
 
@@ -19,14 +19,17 @@ public class WinView {
         this.controller = controller;
     }
 
+    // This method displays the win screen
     public void showWin (Stage stage) {
         VBox layout = new VBox(10);
         layout.setPadding(new Insets(20));
         layout.setSpacing(10);
 
+        // Title of the win screen
         Label title = new Label("YOU WON !!!!");
         title.setFont(new Font(30));
 
+        // Button to go back to the main menu
         Button backButton = new Button("Back to Main Menu");
         backButton.setOnAction(e -> {
             controller.setAutomataState(game.controller.Automata.State.MAIN_MENU);
@@ -36,6 +39,7 @@ public class WinView {
 
         layout.getChildren().addAll(title, backButton);
 
+        // Display the scene
         Scene scene = new Scene(layout, 300, 200);
         stage.setScene(scene);
         stage.show();

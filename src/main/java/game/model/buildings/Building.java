@@ -3,7 +3,10 @@ package game.model.buildings;
 import game.model.ressources.Ressource;
 import java.util.Map;
 
+// We use the Decorator design pattern to add new functionalities to the Building class in the future
 public class Building {
+
+    // Each building has a position in the grid, a list of required resources, a list of resources it produces and a list of resources it consumes, with their respective quantities
     private Map<Ressource.ResourceType, Integer> requiredResources;
     private Map<Ressource.ResourceType, Integer> production;
     private Map<Ressource.ResourceType, Integer> consumption;
@@ -17,6 +20,7 @@ public class Building {
         this.i = builder.i;
         this.j = builder.j;
     }
+
 
     public Map<Ressource.ResourceType, Integer> getRequiredResources() {
         return requiredResources;
@@ -38,9 +42,12 @@ public class Building {
         return j;
     }
 
+    // Builder pattern to create a Building object
     public static class Builder {
         private int i;
         private int j;
+
+        // Required resources, production and consumption are initialized to empty maps
         private Map<Ressource.ResourceType, Integer> requiredResources;
         private Map<Ressource.ResourceType, Integer> production;
         private Map<Ressource.ResourceType, Integer> consumption;

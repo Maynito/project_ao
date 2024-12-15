@@ -1,8 +1,9 @@
 package game.model.ressources;
 
+// Class that represents a ressource
 public class Ressource {
 
-
+    // Enum for the different types of ressources
     public enum ResourceType {
         WOOD,
         RHUM,
@@ -15,6 +16,7 @@ public class Ressource {
         LUMBER,
     }
 
+    // Each ressource has a name, a quantity, a production amount and a consumption amount
     private ResourceType name;
     private int quantity;
     private int production;
@@ -26,6 +28,7 @@ public class Ressource {
         this.production = production;
     }
 
+    // Getters
     public ResourceType getName() {
         return name;
     }
@@ -42,6 +45,8 @@ public class Ressource {
         return consumption;
     }
 
+
+    // Setters
     public void addQuantity(int quantity) {
         this.quantity += quantity;
     }
@@ -66,23 +71,22 @@ public class Ressource {
         this.consumption -= consumption;
     }
 
-    public void setQuantity(int i) {
-        this.quantity = i;
-    }
-
+    // Check if the ressource has enough quantity
     public boolean hasEnough(int i) {
         return this.quantity >= i;
     }
 
+    // Update the quantity of the ressource according to the production and consumption.
     public void updateRessourceQuantity() throws IllegalArgumentException, OutOfMemoryError
     {
         this.quantity += this.production - this.consumption;
+        // If the quantity is negative, throw an exception that will be caught by the controller because the player has lost
         if (this.quantity < 0) {
-            // not enough ressources, you've lost
             throw new IllegalArgumentException("Not enough ressources");
         }
+
+        // If the ressource is tools and the quantity is over 100, throw an exception that will be caught by the controller because the player has won
         if (this.getName() == ResourceType.TOOLS && this.quantity > 100) {
-            // you've won
             throw new OutOfMemoryError("You won");
         }
     }

@@ -12,24 +12,27 @@ import java.util.Map;
 
 public class Appartment extends BuildingView {
 
+    // Appartment is a building of size 3x3 that takes 6 seconds to build
     public Appartment(Canvas canvas, GameView gameView) {
         super(canvas,
                 gameView,
                 new int[]{3, 3},
-                new ImageView(new Image(Appartment.class.getResource("/appartment.png").toExternalForm())),
+                new ImageView(new Image(Appartment.class.getResource("/buildings/appartment.png").toExternalForm())),
                 6 // construction time
         );
 
+        // It costs 50 wood and 50 stone
         Map<Ressource.ResourceType, Integer> cost = Map.of(
                 Ressource.ResourceType.WOOD, 50,
                 Ressource.ResourceType.STONE, 50
         );
 
-        // Appartment consumes 60 rhum for 60 people
+        // And consumes 60 rhum for 60 people living in the building
         Map<Ressource.ResourceType, Integer> consumption = Map.of(
                 Ressource.ResourceType.RHUM, 60
         );
 
+        // Setters from the parent class
         this.setConstructionCost(cost);
         this.setConsumption(consumption);
     }

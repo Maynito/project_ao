@@ -10,27 +10,33 @@ import javafx.scene.image.ImageView;
 import java.util.Map;
 
 public class Cabin extends BuildingView {
+
+    // Cabin is a building of size 1x1 that takes 2 seconds to build
     public Cabin(Canvas canvas, GameView gameView) {
         super(canvas,
                 gameView,
                 new int[]{1, 1},
-                new ImageView(new Image(Cabin.class.getResource("/cabin.png").toExternalForm())),
+                new ImageView(new Image(Cabin.class.getResource("/buildings/cabin.png").toExternalForm())),
                 2
         );
+
+        // It costs 1 wood
         Map<Ressource.ResourceType, Integer> cost = Map.of(
                 Ressource.ResourceType.WOOD, 1
         );
 
+        // It produces 2 rhum and 2 wood
         Map<Ressource.ResourceType, Integer> production = Map.of(
                 Ressource.ResourceType.RHUM, 2,
                 Ressource.ResourceType.WOOD, 2
         );
 
-        // 2 inhabitants consume 2 rhum
+        // And consumes 2 rhum for 2 people living in the building
         Map<Ressource.ResourceType, Integer> consumption = Map.of(
                 Ressource.ResourceType.RHUM, 2
         );
 
+        // Setters from the parent class
         this.setConstructionCost(cost);
         this.setConsumption(consumption);
         this.setProduction(production);
